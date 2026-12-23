@@ -1,6 +1,6 @@
 {
  "v": 1,
- "t": "2026-12-23T17:23:18Z",
+ "t": "2026-12-23T19:19:38Z",
  "ozet": "1 ANA KAYNAK AÇILMADI",
  "kaynaklar": [
   {
@@ -9,10 +9,10 @@
    "zorunlu": true,
    "basari": 3,
    "deneme": 3,
-   "adet": 169,
+   "adet": 173,
    "not": "42 tanesi manga ile ilgili",
    "en_yeni": "23.12.2026 07:00",
-   "ms": 61,
+   "ms": 68,
    "tamam": true
   },
   {
@@ -24,7 +24,7 @@
    "adet": 20,
    "not": "6 tanesi manga ile ilgili",
    "en_yeni": "23.12.2026 12:54",
-   "ms": 122,
+   "ms": 187,
    "tamam": true
   },
   {
@@ -36,7 +36,7 @@
    "adet": 50,
    "not": "1 tanesi manga ile ilgili",
    "en_yeni": "20.12.2026 10:10",
-   "ms": 693,
+   "ms": 413,
    "tamam": true
   },
   {
@@ -48,7 +48,7 @@
    "adet": 9,
    "not": "bulunan: Crunchyroll, Netflix Anime, Aniplex USA, KADOKAWAanime, TOHO animation チャンネル, Muse Asia, Ani-One Asia, vizmedia, toeianimation",
    "en_yeni": null,
-   "ms": 766,
+   "ms": 675,
    "tamam": true
   },
   {
@@ -72,7 +72,7 @@
    "adet": 8,
    "not": "toplam 27 istekten 24 tanesi açıldı",
    "en_yeni": null,
-   "ms": 3737,
+   "ms": 465,
    "tamam": true
   },
   {
@@ -84,7 +84,7 @@
    "adet": 50,
    "not": "önümüzdeki 7 günün ilk sayfası; ilk yayın 24.12.2026 05:00 (Türkiye)",
    "en_yeni": null,
-   "ms": 126,
+   "ms": 150,
    "tamam": true
   },
   {
@@ -96,7 +96,7 @@
    "adet": 2,
    "not": "One Piece anime: RELEASING, toplam yok, sıradaki bölüm 1181; manga: RELEASING, toplam yok",
    "en_yeni": null,
-   "ms": 116,
+   "ms": 120,
    "tamam": true
   },
   {
@@ -108,7 +108,7 @@
    "adet": 2,
    "not": "One Piece anime: currently_airing, toplam 0; manga: currently_publishing, toplam 0",
    "en_yeni": null,
-   "ms": 126,
+   "ms": 365,
    "tamam": true
   },
   {
@@ -132,7 +132,7 @@
    "adet": 1,
    "not": "One Piece: yayınlanan son bölüm 1202, durum 116 Volumes (Ongoing)",
    "en_yeni": null,
-   "ms": 138,
+   "ms": 245,
    "tamam": true
   },
   {
@@ -141,10 +141,10 @@
    "zorunlu": true,
    "basari": 3,
    "deneme": 3,
-   "adet": 524,
+   "adet": 549,
    "not": "en yeni çıkış günü 2026-12-23",
    "en_yeni": null,
-   "ms": 520,
+   "ms": 614,
    "tamam": true
   },
   {
@@ -154,9 +154,9 @@
    "basari": 3,
    "deneme": 3,
    "adet": 20,
-   "not": "16 tanesinde AniList kimliği var",
+   "not": "15 tanesinde AniList kimliği var",
    "en_yeni": null,
-   "ms": 517,
+   "ms": 91,
    "tamam": true
   },
   {
@@ -168,7 +168,7 @@
    "adet": 75,
    "not": "kullandığımız modellerin hepsi var",
    "en_yeni": null,
-   "ms": 129,
+   "ms": 133,
    "tamam": true
   },
   {
@@ -180,7 +180,7 @@
    "adet": 11,
    "not": "kullandığımız modellerin hepsi var",
    "en_yeni": null,
-   "ms": 58,
+   "ms": 127,
    "tamam": true
   }
  ]
