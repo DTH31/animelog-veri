@@ -30,7 +30,7 @@ UA_API = "Animelog/1.0 (+https://animel0g.web.app)"
 GIZLI_AD = ("MAL_CLIENT_ID", "GEMINI_API_KEY", "GROQ_API_KEY", "YOUTUBE_API_KEY")
 GIZLI = {k: (os.environ.get(k) or "").strip().strip("\"'") for k in GIZLI_AD}
 KANALLAR = ["@Crunchyroll", "@NetflixAnime", "@AniplexUSA", "@KADOKAWAanime", "@TOHOanimation", "@MuseAsia", "@AniOneAsia",
-            "@VIZMedia", "@ToeiAnimation"]
+            "@VIZMedia", "@ToeiAnimationOfficial"]
 MODELLER = {"gemini": ["gemini-3.5-flash-lite", "gemini-3.5-flash"],
             "groq": ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]}
 TR = timezone(timedelta(hours=3))
@@ -154,13 +154,21 @@ def youtube_api():
         return len(bul), "bulunan: " + ", ".join(v["ad"] for v in bul.values()) + (" · bulunamayan adres: " + ", ".join(yok) if yok else ""), None, True
 
     def videolar():
-        n, yeni = 0, ""
+        n, yeni, kapali = 0, "", []
         for v in bul.values():
-            d = js(YT + "playlistItems?" + urllib.parse.urlencode({"part": "contentDetails", "playlistId": v["liste"], "maxResults": 10}), h, gizli=True)
+            try:
+                d = js(YT + "playlistItems?" + urllib.parse.urlencode({"part": "contentDetails", "playlistId": v["liste"], "maxResults": 10}), h, gizli=True)
+            except urllib.error.HTTPError as e:
+                if e.code != 404:                     # 404: yalnızca bu kanalın video listesi yok; başka hata bütün kaynağı ilgilendirir
+                    raise
+                kapali.append(v["ad"])
+                continue
             for x in d.get("items") or []:
                 n += 1
                 yeni = max(yeni, (x.get("contentDetails") or {}).get("videoPublishedAt") or "")
-        return n, f"{len(bul)} kanalın son videoları", tarih(datetime.fromisoformat(yeni.replace("Z", "+00:00")).timestamp()) if yeni else None
+        if len(kapali) > 2 or not n:
+            raise ValueError("video listesi açılmayan kanallar: " + (", ".join(kapali) or "hepsi boş"))
+        return n, f"{len(bul) - len(kapali)}/{len(bul)} kanalın son videoları" + (" · video listesi olmayan: " + ", ".join(kapali) if kapali else ""), tarih(datetime.fromisoformat(yeni.replace("Z", "+00:00")).timestamp()) if yeni else None
 
     if dene("Anime haberleri", "YouTube Data API: kanallar", kanallar, True, "YOUTUBE_API_KEY", 1):
         dene("Anime haberleri", "YouTube Data API: son videolar", videolar, True, "YOUTUBE_API_KEY", 2)
