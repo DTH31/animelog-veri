@@ -1,14 +1,14 @@
 {
  "v": 1,
- "t": "2026-12-23T19:16:52.126Z",
+ "t": "2026-12-23T20:34:43.183Z",
  "veri": "https://dth31.github.io/animelog-veri/",
  "basliklar": {
   "access-control-allow-origin": "*",
   "cache-control": "max-age=600",
   "content-type": "application/json; charset=utf-8",
   "content-encoding": null,
-  "etag": "\"6b2c1e15-55\"",
-  "last-modified": "Wed, 23 Dec 2026 19:16:37 GMT",
+  "etag": "\"6b2c3052-55\"",
+  "last-modified": "Wed, 23 Dec 2026 20:34:26 GMT",
   "age": "0",
   "x-cache": "MISS"
  },
@@ -19,7 +19,7 @@
  },
  "ilk": {
   "kod": 200,
-  "surum": "A-51416583219-1",
+  "surum": "A-51432000601-1",
   "yazi": "Çığ, şöğüt, İstanbul, ığüşöç"
  },
  "yeni": {

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "t": "2026-12-23T19:38:39Z",
+ "t": "2026-12-23T20:37:40Z",
  "ozet": "BÜTÜN ANA KAYNAKLAR AÇILDI",
  "kaynaklar": [
   {
@@ -9,10 +9,10 @@
    "zorunlu": true,
    "basari": 3,
    "deneme": 3,
-   "adet": 173,
-   "not": "42 tanesi manga ile ilgili",
+   "adet": 172,
+   "not": "41 tanesi manga ile ilgili",
    "en_yeni": "23.12.2026 07:00",
-   "ms": 32,
+   "ms": 98,
    "tamam": true
   },
   {
@@ -24,7 +24,7 @@
    "adet": 20,
    "not": "6 tanesi manga ile ilgili",
    "en_yeni": "23.12.2026 12:54",
-   "ms": 205,
+   "ms": 199,
    "tamam": true
   },
   {
@@ -36,7 +36,7 @@
    "adet": 50,
    "not": "1 tanesi manga ile ilgili",
    "en_yeni": "20.12.2026 10:10",
-   "ms": 368,
+   "ms": 306,
    "tamam": true
   },
   {
@@ -48,7 +48,7 @@
    "adet": 9,
    "not": "bulunan: Crunchyroll, Netflix Anime, Aniplex USA, KADOKAWAanime, TOHO animation チャンネル, Muse Asia, Ani-One Asia, vizmedia, Toei Animation",
    "en_yeni": null,
-   "ms": 930,
+   "ms": 857,
    "tamam": true
   },
   {
@@ -59,8 +59,8 @@
    "deneme": 2,
    "adet": 90,
    "not": "9/9 kanalın son videoları",
-   "en_yeni": "23.12.2026 22:00",
-   "ms": 2084,
+   "en_yeni": "23.12.2026 23:00",
+   "ms": 3126,
    "tamam": true
   },
   {
@@ -72,7 +72,7 @@
    "adet": 9,
    "not": "toplam 27 istekten 27 tanesi açıldı",
    "en_yeni": null,
-   "ms": 591,
+   "ms": 605,
    "tamam": true
   },
   {
@@ -84,7 +84,7 @@
    "adet": 50,
    "not": "önümüzdeki 7 günün ilk sayfası; ilk yayın 24.12.2026 05:00 (Türkiye)",
    "en_yeni": null,
-   "ms": 135,
+   "ms": 66,
    "tamam": true
   },
   {
@@ -96,7 +96,7 @@
    "adet": 2,
    "not": "One Piece anime: RELEASING, toplam yok, sıradaki bölüm 1181; manga: RELEASING, toplam yok",
    "en_yeni": null,
-   "ms": 110,
+   "ms": 58,
    "tamam": true
   },
   {
@@ -108,7 +108,7 @@
    "adet": 2,
    "not": "One Piece anime: currently_airing, toplam 0; manga: currently_publishing, toplam 0",
    "en_yeni": null,
-   "ms": 158,
+   "ms": 364,
    "tamam": true
   },
   {
@@ -132,7 +132,7 @@
    "adet": 1,
    "not": "One Piece: yayınlanan son bölüm 1202, durum 116 Volumes (Ongoing)",
    "en_yeni": null,
-   "ms": 104,
+   "ms": 358,
    "tamam": true
   },
   {
@@ -141,10 +141,10 @@
    "zorunlu": true,
    "basari": 3,
    "deneme": 3,
-   "adet": 552,
+   "adet": 578,
    "not": "en yeni çıkış günü 2026-12-23",
    "en_yeni": null,
-   "ms": 399,
+   "ms": 870,
    "tamam": true
   },
   {
@@ -154,9 +154,9 @@
    "basari": 3,
    "deneme": 3,
    "adet": 20,
-   "not": "15 tanesinde AniList kimliği var",
+   "not": "8 tanesinde AniList kimliği var",
    "en_yeni": null,
-   "ms": 86,
+   "ms": 229,
    "tamam": true
   },
   {
@@ -168,7 +168,7 @@
    "adet": 75,
    "not": "kullandığımız modellerin hepsi var",
    "en_yeni": null,
-   "ms": 123,
+   "ms": 151,
    "tamam": true
   },
   {
@@ -180,7 +180,7 @@
    "adet": 11,
    "not": "kullandığımız modellerin hepsi var",
    "en_yeni": null,
-   "ms": 102,
+   "ms": 97,
    "tamam": true
   }
  ]
