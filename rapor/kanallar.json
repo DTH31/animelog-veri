@@ -1,0 +1,38 @@
+{
+ "@Crunchyroll": {
+  "id": "UC6pGDc4bFGD1_36IKv3FnYg",
+  "ad": "Crunchyroll"
+ },
+ "@NetflixAnime": {
+  "id": "UCBSs9x2KzSLhyyA9IKyt4YA",
+  "ad": "Netflix Anime"
+ },
+ "@AniplexUSA": {
+  "id": "UCDb0peSmF5rLX7BvuTcJfCw",
+  "ad": "Aniplex USA"
+ },
+ "@KADOKAWAanime": {
+  "id": "UCY5fcqgSrQItPAX_Z5Frmwg",
+  "ad": "KADOKAWAanime"
+ },
+ "@TOHOanimation": {
+  "id": "UC14Yc2Qv92DMuyNRlHvpo2Q",
+  "ad": "TOHO animation チャンネル"
+ },
+ "@MuseAsia": {
+  "id": "UCGbshtvS9t-8CW11W7TooQg",
+  "ad": "Muse Asia"
+ },
+ "@AniOneAsia": {
+  "id": "UC0wNSTMWIL3qaorLx0jie6A",
+  "ad": "Ani-One Asia"
+ },
+ "@VIZMedia": {
+  "id": "UCV1da9peoqEwqr45bpTJsbQ",
+  "ad": "vizmedia"
+ },
+ "@ToeiAnimation": {
+  "id": "UCTTv0NxWnJsNzAY3Ivj61zg",
+  "ad": "toeianimation"
+ }
+}
