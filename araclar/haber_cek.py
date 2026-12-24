@@ -214,6 +214,36 @@ def yarim_ozet(o):
     return bool(re.search(r"(?:^|\s)\d{1,2}\.$", (o or "").strip()))
 
 
+def kusurlu(x):
+    """Önceki turlardan yarım ya da küçük harfle başlayan özet: yeniden çevrilir."""
+    o = (x.get("ozet") or "").strip()
+    return yarim_ozet(o) or o[:1].islower() or bool(AY.search(o))
+
+
+AY = re.compile(r"\b(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\b(?=['’]|\s+\d)")
+KUCUK_KALIR = {"manga", "manhwa", "manhua", "webtoon", "anime", "film", "movie", "season", "episode", "part", "trailer", "teaser", "video", "official", "original", "final"}
+
+
+def buyut(t):
+    return ({"i": "İ", "ı": "I"}.get(t[:1]) or t[:1].upper()) + t[1:]
+
+
+def yazim(t, kaynak=""):
+    """Çevirideki büyük harf kusurlarını kurala göre düzeltir: cümle başı, ay adları, kaynakta cümle içinde büyük yazılmış özel adlar."""
+    t = re.sub(r"\s+", " ", t or "").strip()
+    ozel = {}
+    for m in re.finditer(r"(?<=[A-Za-z0-9,'’\")] )([A-Z][a-zāēīōū]{2,})\b", kaynak or ""):
+        if m.group(1).lower() not in KUCUK_KALIR:
+            ozel[m.group(1).lower()] = m.group(1)
+    for k, v in ozel.items():
+        if not re.search(r"\b" + k + r"\b", kaynak):        # kaynakta küçük harflisi de geçiyorsa özel ad sayılmaz
+            t = re.sub(r"(?<![\w'’-])" + k + r"(?![\w-])", v, t)
+    t = AY.sub(lambda m: buyut(m.group(1)), t)
+    t = re.sub(r"\bSeason (\d+)\b", r"\1. Sezon", t)
+    t = re.sub(r"(?<!\b\d)(?<!\b\d\d)([.!?…]\s+)([a-zçğıöşü])", lambda m: m.group(1) + buyut(m.group(2)), t)
+    return buyut(t)
+
+
 def gomulu_resim(url, sinir=60000):
     """Küçük bir resmi data: adresine çevirir (Claude sürümü için). Olmazsa ''."""
     if not url:
@@ -433,6 +463,7 @@ def seri_adi_bul(x, temiz, es):
         if _sade(a) in {_sade(y) for y in [t.get("romaji"), t.get("english"), t.get("native")] + list(m.get("synonyms") or [])} - {""}:
             x["sad"] = (t.get("english") if not JP.search(temiz) else None) or t.get("romaji") or t.get("english") or ""
             sid = es.malden(m.get("idMal"))
+            sid = sid or es.bul(" ".join(str(y) for y in (t.get("romaji"), t.get("english")) if y))
             if sid and not x.get("aid"):
                 x["aid"], x["aes"] = sid, 1
             return
@@ -542,7 +573,7 @@ def anime_haberleri(eski, simdi):
                 continue
             gorulen.add(imza)
             e = eski_ids.get("yt_" + vid) or {}
-            if yarim_ozet(e.get("ozet")):
+            if kusurlu(e):
                 e = {**e, "tr": 0}                        # yarım kesilmiş özet yeniden çevrilir
             kat, sz = kategori(ham)
             x = {"id": "yt_" + vid, "yt": vid, "baslik": e.get("baslik") if e.get("tr") else turkcelestir(temiz),
@@ -583,8 +614,8 @@ MANGA_HARIC = re.compile(r"\b(light novel|novel series|game|figure|live-action f
 
 
 def manga_kategori(t, d=""):
-    s = t + " " + d[:300]
-    if re.search(r"\b(gets|get|receives?|inspires?)\b[^.]{0,40}\banime\b|\banime adaptation\b|\banime announced\b|\bTV anime\b", s, re.I):
+    UY = r"\b(gets|get|receives?|inspires?)\b[^.]{0,40}\banime\b|\banime adaptation\b|\banime announced\b|\bTV anime\b"
+    if re.search(UY, t, re.I):
         return "uyarlama"
     if re.search(r"\b(ends?|ending|final chapter|final volume|concludes?|to end|wraps? up)\b", t, re.I):
         return "final"
@@ -594,7 +625,7 @@ def manga_kategori(t, d=""):
         return "odul"
     if re.search(r"\b(launch(?:es)?|new manga|new series|debuts?|one-shot|starts?)\b", t, re.I):
         return "yeni-seri"
-    return "haber"
+    return "uyarlama" if re.search(UY, d[:300], re.I) else "haber"      # açıklamadaki anime sözü ancak başlık başka bir şey söylemiyorsa
 
 
 ES_SURUM = 4     # eşleştirme kuralları değişince artar; eski sürümle bağlanmış kapaklar yeniden aranır
@@ -741,7 +772,7 @@ def rss_oku(kaynak):
 
 # haber dışı yazılar: inceleme, röportaj, köşe yazısı, liste (yalnızca haberler ve basın bültenleri alınır)
 YAZI_HARIC = re.compile(r"\breview\b|\binterview\b|\bcolumn\b|\bpreview guide\b|\bthe list\b|\bthis week in\b|\bforum\b|\bpodcast\b|"
-                        r"\bthe fall \d|\bthe winter \d|\bthe spring \d|\bthe summer \d|\bnovel \d+\b", re.I)
+                        r"\bnorth american? (?:anime|manga)\b.*\breleases\b|\bthe fall \d|\bthe winter \d|\bthe spring \d|\bthe summer \d|\bnovel \d+\b", re.I)
 
 
 def haber_mi(url, baslik="", kategori=""):
@@ -827,7 +858,7 @@ def manga_haberleri(eski, simdi):
                 continue
             gorulen.add(norm(o["t"]))
             e = eski_ids.get(hid) or {}
-            if yarim_ozet(e.get("ozet")):
+            if kusurlu(e):
                 e = {**e, "tr": 0}
             x = {"id": hid, "baslik": e.get("baslik") if e.get("tr") else o["t"],
                  "ozet": e.get("ozet") if e.get("tr") else kisa_ozet(ozet_ham), "kaynak": kaynak["ad"], "url": o["u"],
@@ -900,11 +931,12 @@ Girdideki her kimlik yanıtta aynen bulunmalı; kimlik ekleme ya da atlama.
 
 Kurallar:
 1. Başlık kısa, temiz ve doğal Türkçe bir cümle olsun (en fazla 90 karakter). Kanal adı, [ENG SUB], etiket ve emoji yazma.
-   Seri adı dışındaki bütün kelimeler Türkçe olmalı; Türkçe kelimeleri küçük harfle yaz (özel adlar hariç).
+   Seri adı dışındaki bütün kelimeler Türkçe olmalı; başlıktaki Türkçe kelimeleri küçük harfle yaz (ilk kelime ve özel adlar hariç).
    Seri adının Türkçe karşılığı yoksa adı aynen bırak, eki kesme işaretiyle ekle.
    Örnekler: "Frieren Season 2 | Official Trailer" -> "Frieren 2. Sezon – Resmî Fragman";
    "K Manga Adds Aging Villainess Seeks Precious Grandchild Manga" -> "K Manga, Aging Villainess Seeks Precious Grandchild mangasını ekledi".
-2. Özet 1-2 akıcı cümle olsun (en fazla 220 karakter). Metin boşsa ya da yalnızca tanıtım/bağlantı içeriyorsa özeti boş bırak:
+2. Özet 1-2 akıcı, tam cümle olsun (en fazla 220 karakter). Normal Türkçe yazım kuralları geçerli: cümleler, kişi ve yer adları
+   ile tarihteki ay adları büyük harfle başlar ("11 Ocak 2027'de", "Otogi Katsura"). Metin boşsa ya da yalnızca tanıtım/bağlantı içeriyorsa özeti boş bırak:
    o zaman yanıt yalnızca Türkçe başlıktan oluşur.
 3. Seri, karakter, stüdyo, dergi ve kişi adlarını ASLA çevirme ya da bozma (Chainsaw Man, Frieren, MAPPA, Weekly Shonen Jump...).
    Türkçe eki kesme işaretiyle ekle: Frieren'in, MAPPA'nın. "seri_adi" verilmişse seri adını HARFİ HARFİNE öyle yaz.
@@ -965,8 +997,9 @@ def turkceye_cevir(haberler):
             b = parca[0].strip().strip('"“”')
             if not b:
                 continue
-            x["baslik"] = b[:120]
-            x["ozet"] = kisa_ozet(parca[1].strip(), 2, 260) if len(parca) > 1 and parca[1].strip() else ""
+            kay = (x.get("_ham_ozet") or "") + " " + (x.get("sad") or "")
+            x["baslik"] = yazim(b, kay)[:120]
+            x["ozet"] = kisa_ozet(yazim(parca[1], kay), 2, 260) if len(parca) > 1 and parca[1].strip() else ""
             x["tr"] = 1
 
 
