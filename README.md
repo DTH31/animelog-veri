@@ -5,6 +5,7 @@ Animelog sitesinin (animel0g.web.app) haber ve anime takvimi verisi. Site bu dep
 | Görev (Actions) | Ne zaman | Ne yapar |
 |---|---|---|
 | Haber ve takvimi yenile | Her gün 08.17 ve 20.17 (Türkiye), istenirse elle | Haberleri çeker ve Türkçeye çevirir; anime takvimini ve yaklaşan serileri çeker; hepsini denetler, veri adresine koyar |
+| Bölüm sayıları raporu | Salı ve Cuma 04.23 (Türkiye), istenirse elle | Manga ve anime bölüm sayılarını tarar, `rapor/bolum-rapor.md` yazar. Siteye hiçbir şey göndermez |
 | Geri al | Yalnızca elle | Haberleri, takvimi ya da yaklaşan listesini bir önceki sağlam sürüme döndürür |
 | Veri adresini yenile | Yalnızca elle | `veri` klasörünü yeniden yayınlar |
 | Kaynak denetimi | Yalnızca elle | Bütün kaynaklar açılıyor mu diye bakar |
@@ -14,3 +15,5 @@ Denetimden geçmeyen dosya yayınlanmaz; site eldeki son sağlam veriyi gösterm
 Anahtarlar yalnızca Settings > Secrets and variables > Actions altındadır. Bu depoya anahtar dosyası, kullanıcı verisi ya da sitenin sayfası konmaz.
 
 `araclar/haber_cek.py` ve `araclar/manga_katalog_cek.py`, bilgisayardaki `Animelog-site\araclar` kopyalarıyla aynıdır; birlikte güncellenir.
+
+Bölüm bilgisi kaynakları: AniList, MyAnimeList ve MangaUpdates (mangaupdates.com).
