@@ -27,7 +27,7 @@ jobs:
       - name: Yayından önce son denetim
         run: |
           python3 araclar/gizli_tara.py veri
-          python3 -c "import json; [json.load(open('veri/'+a, encoding='utf-8')) for a in ('haberler-v1.json','durum-v1.json')]"
+          python3 -c "import json; import os; [json.load(open('veri/'+a, encoding='utf-8')) for a in sorted(set(os.listdir('veri')) | {'haberler-v1.json','durum-v1.json'}) if a.endswith('.json')]"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

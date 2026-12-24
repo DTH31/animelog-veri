@@ -1,8 +1,14 @@
 name: Geri al
 
-# Yalnızca elle çalışır: veri adresindeki haberleri bir önceki sağlam sürüme döndürür.
+# Yalnızca elle çalışır: veri adresindeki haberleri ya da takvimi bir önceki sağlam sürüme döndürür.
 on:
   workflow_dispatch:
+    inputs:
+      neyi:
+        description: "Hangisi geri alınsın?"
+        type: choice
+        options: [Haberler, Anime takvimi, Yaklaşan]
+        default: Haberler
 
 permissions: {}
 
@@ -27,20 +33,22 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - name: Önceki haber dosyası
+      - name: Önceki dosya
         env:
+          NEYI: ${{ inputs.neyi }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          onceki=$(git log --format=%H -- veri/haberler-v1.json | sed -n 2p)
+          case "$NEYI" in "Anime takvimi") d=veri/takvim-v2.json;; Yaklaşan) d=veri/yaklasan-v1.json;; *) d=veri/haberler-v1.json;; esac
+          onceki=$(git log --format=%H -- "$d" | sed -n 2p)
           if [ -z "$onceki" ]; then echo "Daha eski bir sürüm yok." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
-          git checkout -q "$onceki" -- veri/haberler-v1.json
+          git checkout -q "$onceki" -- "$d"
           python3 araclar/gizli_tara.py veri
           git config user.name "animelog-robot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "Haberler bir önceki sürüme döndürüldü"
+          git commit -q -m "$NEYI bir önceki sürüme döndürüldü"
           gh auth setup-git
           git push -q origin HEAD:main
-          echo "Haberler $(git log -1 --format=%cd --date=format:'%d.%m.%Y %H:%M' "$onceki") (UTC) tarihli sürüme döndü." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "$NEYI: $(git log -1 --format=%cd --date=format:'%d.%m.%Y %H:%M' "$onceki") (UTC) tarihli sürüme döndü." | tee -a "$GITHUB_STEP_SUMMARY"
 
   yayin:
     name: 2 Veri adresine koy
