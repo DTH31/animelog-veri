@@ -11,6 +11,8 @@ Kurallar
 - "Bitti" için iki kaynak, toplam için iki kaynağın aynı sayısı ve art arda iki tarama gerekir. Çelişki "elle bakılacak" olur, eski değer kalır.
 - bol küçülmez, yay küçülmez, bitmiş seri yeniden "sürüyor" olmaz, katalogda olmayan kimlik girmez.
 - MangaUpdates'in "completed" alanı çevirinin bittiğini anlatır, kullanılmaz; "status" yazısı kullanılır. latest_chapter çevrilen son bölümdür.
+- MangaUpdates, lisanslanan seride çeviriyi izlemeyi bırakabilir ya da yalnızca son sezonun numarasını verir. Cilt sayısına, yaşa ve
+  sezon yazısına göre fazla küçük kalan sayı "şüpheli" olur ve hiçbir yerde gösterilmez.
 - MangaUpdates istekleri aralıklı gider ve bulunan eşleşme saklanır (kullanım koşulu: aralıklı istek, önbellek, kaynak gösterme)."""
 import json
 import os
@@ -33,6 +35,7 @@ MU_ARA = 1.2                            # MangaUpdates istekleri arası bekleme 
 SURE = int(os.environ.get("ANIMELOG_SURE") or 80) * 60      # bir turda MangaUpdates'e ayrılan en uzun süre; kalan seri sonraki tura kalır
 TURLER = {"manga": {"manga", "doujinshi", "oel"}, "manhwa": {"manhwa"}, "manhua": {"manhua"}}
 UZUN = {21: 1180, 235: 1215}             # sitede toplamı bilerek boş tutulan seriler ve sitedeki son yayınlanan sayı (YAYV)
+KURAL = 2                               # eşleştirme kuralının sürümü: değişince eşleşmeyenler yeniden aranır
 AY = "Oca Şub Mar Nis May Haz Tem Ağu Eyl Eki Kas Ara".split()
 
 
@@ -124,8 +127,8 @@ def eslestir(r, x):
     t, adlar = (x or {}).get("title") or {}, adlari(r, x)
     yil = sayi(((x or {}).get("startDate") or {}).get("year")) or sayi(r.get("yil"))
     sorulan, aday = set(), {}
-    for ad in (t.get("romaji"), r.get("ad"), t.get("english")):
-        if not ad or norm(ad) in sorulan or len(sorulan) >= 2:
+    for ad in (t.get("romaji"), r.get("ad"), t.get("native"), t.get("english")):
+        if not ad or norm(ad) in sorulan or len(sorulan) >= 3:
             continue
         sorulan.add(norm(ad))
         d = mu("series/search", {"search": ad[:180], "perpage": 15})
@@ -135,9 +138,13 @@ def eslestir(r, x):
             k = h.get("record") or {}
             if not sayi(k.get("series_id")) or str(k.get("type") or "").lower() not in TURLER[r["fmt"]]:
                 continue
-            if not {norm(h.get("hit_title")), norm(k.get("title"))} & adlar:
+            basliklar = [str(h.get("hit_title") or ""), str(k.get("title") or "")]
+            tam = {norm(b) for b in basliklar} & adlar
+            # MangaUpdates aynı adlı serileri "Wind Breaker (NII Satoru)" diye ayırır: yalnızca yıl da tutarsa kabul edilir
+            yy = sayi(str(k.get("year") or "")[:4])
+            if not tam and not ({norm(re.sub(r"\s*\([^()]*\)\s*$", "", b)) for b in basliklar} & adlar and yy and yil and abs(yy - yil) <= 1):
                 continue
-            aday[k["series_id"]] = sayi(str(k.get("year") or "")[:4])
+            aday[k["series_id"]] = yy
         yakin = [i for i, y in aday.items() if y and yil and abs(y - yil) <= 1]
         if len(yakin) == 1:
             return {"mu": yakin[0]}
@@ -153,30 +160,35 @@ def eslestir(r, x):
     return {"yok": 1, "n": "yılı ya da adı tutmuyor" if aday else "bulunamadı"}
 
 
-def mu_oku(d):
-    """MangaUpdates serisi -> {yay, dur: B/S/A/"" , not}"""
+def mu_oku(d, r, yil):
+    """MangaUpdates serisi -> {yay, dur: B/S/A/"", n: sayının neden şüpheli olduğu, y: yaşına göre az (kısa ama bitmiş seride toplamı engellemez), ham: durum yazısı}"""
     yazi = str(d.get("status") or "")
     z = [a.lower() for a in re.findall(r"\(\s*(complete|ongoing|hiatus|discontinued|cancelled)", yazi, re.I)]
     dur = "" if not z else "S" if "ongoing" in z else "A" if "hiatus" in z else "B" if all(a == "complete" for a in z) else ""
-    yay, n = sayi(d.get("latest_chapter")), ""
+    yay = sayi(d.get("latest_chapter"))
     biten = sum(int(a) for a in re.findall(r"(\d+)\s+(?:chapters?|chs?\.?|episodes?)\s*\(\s*complete", yazi, re.I))
     cilt = max([int(a) for a in re.findall(r"(\d+)\s+(?:volumes?|vols?\.?)", yazi, re.I)] or [0])
-    if yay and dur != "B" and biten and yay < biten:
-        n = f"sezonlu numara: son bölüm {yay}, biten sezonlar {biten}"
-    elif yay and cilt and yay < cilt:
-        n = f"son bölüm {yay}, cilt sayısı {cilt}"
-    return {"yay": yay, "dur": dur, "n": n}
+    sezonlu = bool(re.search(r"\bS\d+\b|\bseasons?\b|\bpart\s*\d", yazi, re.I))
+    yas = yil - (sayi(str(d.get("year") or "")[:4]) or sayi(r.get("yil")) or yil)
+    webtoon, n, y = r.get("fmt") in ("manhwa", "manhua"), "", ""
+    if yay:
+        if sezonlu and (not biten or yay <= biten) or (dur != "B" and biten and yay < biten):
+            n = f"sezonlu numara: son bölüm {yay}" + (f", biten sezonlar {biten}" if biten else "")
+        elif cilt and not webtoon and yay < cilt * 4:
+            n = f"{cilt} cilde göre az: son bölüm {yay}"
+        elif yas >= 3 and r.get("dur") != "HIATUS" and (webtoon or not cilt) and yay < yas * (20 if webtoon else 6):
+            y = f"{yas} yıllık seriye göre az: son bölüm {yay}"
+    return {"yay": yay, "dur": dur, "n": n, "y": y, "ham": re.sub(r"\s+", " ", yazi)[:160]}
 
 
 # ---------- karar ----------
 def karar(r, x, ml, m, eski):
     """r katalog, x AniList, ml MAL (bitti, bölüm, cilt), m MangaUpdates, eski önceki turun kaydı.
-    Döner: {"s": bitti|suruyor|ara|bekle|elle|bilgi-yok, "bol", "cilt", "yay", "n"}"""
+    Döner: {"s": bitti|suruyor|ara|bekle|elle|supheli|bilgi-yok, "bol", "cilt", "yay", "n"}"""
     adur, eski = (x or {}).get("status"), eski or {}
-    yay, n = (m or {}).get("yay"), (m or {}).get("n") or ""
-    onceki = eski.get("yay")
-    if n:
-        yay = None
+    yay, n = (m or {}).get("yay"), (m or {}).get("n") or (m or {}).get("y") or ""
+    onceki = None if n else eski.get("yay")
+    supheli, yay = n, None if n else yay
     if yay and onceki and yay < onceki:                        # yayınlanan sayı küçülmez
         yay = onceki
     if yay and onceki and yay - onceki > max(30, onceki // 4):
@@ -188,8 +200,8 @@ def karar(r, x, ml, m, eski):
     if bitti_katalog or A or M or U:
         if not bitti_katalog and A + M + U < 2:
             kim = "AniList" if A else "MyAnimeList" if M else "MangaUpdates"
-            return {"s": "bekle", "yay": yay, "n": f"yalnızca {kim} “bitti” diyor"}
-        S = [("AniList", sayi((x or {}).get("chapters")) if A else None), ("MyAnimeList", ml[1] if M else None), ("MangaUpdates", (m or {}).get("yay") if U and not n else None)]
+            return {"s": "bekle", "yay": yay, "n": f"yalnızca {kim} “bitti” diyor" + (f"; {supheli}" if supheli else "")}
+        S = [("AniList", sayi((x or {}).get("chapters")) if A else None), ("MyAnimeList", ml[1] if M else None), ("MangaUpdates", (m or {}).get("yay") if U and not m.get("n") else None)]
         S = [(k, v) for k, v in S if v]
         ayni = sorted({v for _, v in S if sum(v == w for _, w in S) >= 2})
         yazi = ", ".join(f"{k} {v}" for k, v in S) or "hiçbir kaynak sayı vermiyor"
@@ -203,7 +215,7 @@ def karar(r, x, ml, m, eski):
     if adur == "CANCELLED":
         return {"s": "elle", "yay": yay, "n": "AniList “iptal edildi” diyor"}
     if n:
-        return {"s": "elle", "yay": yay, "n": n}
+        return {"s": "supheli", "n": n} if supheli else {"s": "elle", "yay": yay, "n": n}
     if yay and r.get("bol") and yay > r["bol"]:
         return {"s": "elle", "yay": yay, "n": f"sitede toplam {r['bol']} yazıyor, yayınlanan {yay}"}
     if adur == "HIATUS":
@@ -275,7 +287,7 @@ def rapor(simdi, tur, L, K, anime, st, eksik, hatalar):
           f"| Eşleşmeyen | {SAY(len(yok))} |", f"| Sırası gelmeyen (sonraki tarama) | {SAY(eksik)} |",
           f"| **Yayınlanan son bölümü bulunan** | **{SAY(len(yayli))}** |", f"| Önceki taramadan beri yeni bölümü çıkan | {SAY(len(art))} |",
           f"| Bittiği iki taramada doğrulanan | {SAY(len(hazir))} |", f"| Bitmiş görünen, ikinci taramayı bekleyen | {SAY(len(ilk))} |",
-          f"| Tek kaynağın “bitti” dediği | {SAY(len(g('bekle')))} |", f"| Elle bakılacak | {SAY(len(g('elle')) + sum(a['s'] == 'elle' for a in anime.values()))} |", ""]
+          f"| Tek kaynağın “bitti” dediği | {SAY(len(g('bekle')))} |", f"| Sayısı şüpheli (gösterilmeyecek) | {SAY(len(g('supheli')))} |", f"| Elle bakılacak | {SAY(len(g('elle')) + sum(a['s'] == 'elle' for a in anime.values()))} |", ""]
 
     def tablo(bas, R, bos, aciklama="", n=60):
         s = [f"## {bas}", ""] + ([aciklama, ""] if aciklama else [])
@@ -285,12 +297,14 @@ def rapor(simdi, tur, L, K, anime, st, eksik, hatalar):
         for r in R[:n]:
             o = K[str(r["id"])]
             bul = f"Bitti, {SAY(o['bol'])} bölüm" + (f", {o['cilt']} cilt" if o.get("cilt") else "") if o["s"] == "bitti" else \
-                ("Karar verilmedi" if o["s"] == "elle" else "Ara verdi" if o["s"] == "ara" else "Sürüyor") + (f" · {SAY(o['yay'])}+ bölüm" if o.get("yay") else "")
+                ("Sürüyor, sayı gösterilmeyecek" if o["s"] == "supheli" else "Karar verilmedi" if o["s"] == "elle" else "Ara verdi" if o["s"] == "ara" else "Sürüyor") + (f" · {SAY(o['yay'])}+ bölüm" if o.get("yay") else "")
             s.append(f"| {KIS(r['ad'])} | {SITEDE(r)} | {bul} | {KIS(o.get('n') or 'MangaUpdates', 110)} |")
         return s + ([f"\n…ve {SAY(len(R) - n)} seri daha (bolum-onizleme.json)."] if len(R) > n else []) + [""]
     m += tablo("Bitti: yazılmaya hazır", hazir, "Henüz yok. Bir serinin bitti sayılması için iki tarama gerekiyor.")
     m += tablo("Bitmiş görünüyor, ikinci taramayı bekliyor", ilk, "Yok.")
     m += tablo("Elle bakılacak", g("elle"), "Yok.", "Kaynaklar çelişiyor ya da sayı güvenilir değil. Sitedeki değer olduğu gibi kalır.", 80)
+    m += tablo("Sayısı şüpheli (en popüler 60)", g("supheli"), "Yok.",
+               "MangaUpdates lisanslanan serilerde çeviriyi izlemeyi bırakabiliyor ya da yalnızca son sezonun numarasını veriyor. Bunlarda sitede yalnızca “Sürüyor” yazacak.")
     m += tablo("Tek kaynak “bitti” diyor", g("bekle"), "Yok.", "İkinci kaynak doğrulayana kadar hiçbir şey değişmez.", 40)
     m += tablo("Yayınlanan son bölüm (en popüler 60)", yayli, "Henüz bulunmadı.",
                "Sayı, MangaUpdates’te çevirisi çıkan son bölümdür; Japonca yayın daha ileride olabilir. Bu yüzden sitede “1.202+” gibi artı işaretiyle yazılacak ve toplam sayılmayacak.")
@@ -337,14 +351,14 @@ def tara():
             continue
         try:
             e = E.get(k)
-            if not e or ("yok" in e and (simdi - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).days >= 30):
+            if not e or ("yok" in e and (e.get("k") != KURAL or (simdi - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).days >= 30)):
                 e = eslestir(r, X.get(r["id"]))
                 if e:
-                    E[k] = {**e, "t": damga}
+                    E[k] = {**e, "t": damga, **({"k": KURAL} if "yok" in e else {})}
             if e and "mu" in e:
                 d = mu(f"series/{e['mu']}")
                 if d:
-                    mm[k] = mu_oku(d)
+                    mm[k] = mu_oku(d, r, simdi.year)
                 elif d is None:                                # MangaUpdates'te birleştirilmiş ya da silinmiş
                     E.pop(k, None)
         except KaynakHatasi as h:
@@ -361,6 +375,8 @@ def tara():
         o = {a: b for a, b in karar(r, x, ml, m, e).items() if b not in (None, "")}
         ayni = o["s"] == "bitti" and e.get("s") == "bitti" and e.get("bol") == o["bol"]
         ara = simdi - datetime.fromisoformat(e["t"].replace("Z", "+00:00")) >= timedelta(hours=20) if ayni else False
+        if m and m.get("ham"):
+            o["mu"] = m["ham"]
         o["ust"] = e.get("ust", 1) + (1 if ara else 0) if ayni else 1
         o["t"] = e["t"] if ayni and not ara else damga         # aynı gün iki kez çalıştırmak ikinci tarama sayılmaz
         if e.get("yay"):
