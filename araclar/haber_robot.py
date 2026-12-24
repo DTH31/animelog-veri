@@ -20,6 +20,7 @@ VERI = os.environ.get("ANIMELOG_VERI") or os.path.join(KOK, "veri")
 SITE = os.environ.get("ANIMELOG_SITE") or "https://animel0g.web.app/"
 HABER, DURUM = os.path.join(VERI, "haberler-v1.json"), os.path.join(VERI, "durum-v1.json")
 AD = {"anime": "Anime haberleri", "manga": "Manga haberleri"}
+TUM = {**AD, "takvim": "Anime takvimi", "yaklasan": "Yaklaşan listesi"}          # son ikisini takvim_robot.py üretir
 ESIK = 2                                    # art arda kaç başarısız turda bildirilir
 TR = timezone(timedelta(hours=3))
 sys.dont_write_bytecode = True
@@ -126,18 +127,19 @@ def bildir():
     """bildirim.md yazar (sorun varsa). Çıkış 1: art arda ESIK tur başarısız -> GitHub e-posta gönderir."""
     d = oku(DURUM) or {}
     bol = d.get("bolumler") or {}
-    kotu = [k for k in AD if int((bol.get(k) or {}).get("hata") or 0) >= ESIK]
+    kotu = [k for k in TUM if int((bol.get(k) or {}).get("hata") or 0) >= ESIK]
     yol = os.environ.get("BILDIRIM") or "bildirim.md"
     if os.path.exists(yol):
         os.remove(yol)
     if d and not kotu:
         print("Bildirilecek sorun yok.")
         return 0
-    s = [f"**{AD[k]}** {bol[k]['hata']} turdur alınamıyor. Son başarılı tur: {tarih(bol[k].get('son_basari'))}. Neden: {bol[k].get('neden') or '-'}." for k in kotu] \
+    s = [f"**{TUM[k]}** {bol[k]['hata']} turdur alınamıyor. Son başarılı tur: {tarih(bol[k].get('son_basari'))}. Neden: {bol[k].get('neden') or '-'}." for k in kotu] \
         or ["Durum dosyası okunamadı."]
-    s += ["", "Site eski haberleri göstermeye devam ediyor.",
-          "**Senin yapman gereken:** şimdilik yok, robot günde iki kez yeniden deniyor. 2 günden uzun sürerse bilgisayarında "
-          "`araclar\\Haberleri-guncelle.bat`, ardından `Yayinla.bat` çalıştır ve Claude'a haber ver.", "",
+    haber = not kotu or any(k in AD for k in kotu)
+    s += ["", "Site eldeki son sağlam veriyi göstermeye devam ediyor.",
+          "**Senin yapman gereken:** şimdilik yok, robot günde iki kez yeniden deniyor. 2 günden uzun sürerse "
+          + ("bilgisayarında `araclar\\Haberleri-guncelle.bat`, ardından `Yayinla.bat` çalıştır ve " if haber else "") + "Claude'a haber ver.", "",
           "Sorun geçince bu kayıt kendiliğinden kapanır."]
     with open(yol, "w", encoding="utf-8") as f:
         f.write("\n".join(s) + "\n")
