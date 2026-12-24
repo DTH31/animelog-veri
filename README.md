@@ -1,12 +1,16 @@
-# Animelog veri görevi
+# animelog-veri
 
-Bu depo, [Animelog](https://animel0g.web.app) sitesinin haber, takvim ve bölüm verisini hazırlayan zamanlanmış görev içindir.
+Animelog sitesinin (animel0g.web.app) haber ve anime takvimi verisi. Site bu depodaki `veri` klasörünü GitHub Pages adresinden okur.
 
-**Durum:** Paket 1. Şu an yalnızca deneme var: kaynaklara erişim ve veri adresinin siteden okunması. Siteye hiçbir şey yayınlanmaz.
+| Görev (Actions) | Ne zaman | Ne yapar |
+|---|---|---|
+| Haber ve takvimi yenile | Her gün 08.17 ve 20.17 (Türkiye), istenirse elle | Haberleri çeker ve Türkçeye çevirir; anime takvimini ve yaklaşan serileri çeker; hepsini denetler, veri adresine koyar |
+| Geri al | Yalnızca elle | Haberleri, takvimi ya da yaklaşan listesini bir önceki sağlam sürüme döndürür |
+| Veri adresini yenile | Yalnızca elle | `veri` klasörünü yeniden yayınlar |
+| Kaynak denetimi | Yalnızca elle | Bütün kaynaklar açılıyor mu diye bakar |
 
-- Denemeyi çalıştır: **Actions** sekmesi > **Paket 1 denemesi** > **Run workflow**
-- Sonuç: aynı sayfadaki özet ya da `rapor` klasörü
+Denetimden geçmeyen dosya yayınlanmaz; site eldeki son sağlam veriyi göstermeye devam eder. Bir bölüm art arda 2 tur alınamazsa e-posta gelir ve Issues'ta "Haber robotu sorunu" açılır; düzelince kendiliğinden kapanır.
 
-Bu depo herkese açıktır. Anahtarlar buraya yazılmaz; yalnızca **Settings > Secrets and variables > Actions** içinde durur.
+Anahtarlar yalnızca Settings > Secrets and variables > Actions altındadır. Bu depoya anahtar dosyası, kullanıcı verisi ya da sitenin sayfası konmaz.
 
-Veri kaynakları: MyAnimeList, AniList, MangaUpdates, MangaDex, Anime News Network, YouTube.
+`araclar/haber_cek.py` ve `araclar/manga_katalog_cek.py`, bilgisayardaki `Animelog-site\araclar` kopyalarıyla aynıdır; birlikte güncellenir.
