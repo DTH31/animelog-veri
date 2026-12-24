@@ -1,0 +1,74 @@
+name: Bölüm sayıları raporu
+
+# Salı ve Cuma 04.23'te (Türkiye) ve elle çalışır. YALNIZCA RAPOR: "rapor" klasörüne yazar,
+# veri adresine ve siteye hiçbir şey göndermez. İlk çalışma bir saatten uzun sürebilir.
+on:
+  schedule:
+    - cron: "23 1 * * 2,5"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: animelog-bolum
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rapor:
+    name: Bölüm sayılarını tara ve rapor yaz
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Tara
+        id: tara
+        env:
+          MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          kod=0
+          python3 araclar/bolum_robot.py || kod=$?
+          python3 araclar/gizli_tara.py rapor
+          echo "kod=$kod" >> "$GITHUB_OUTPUT"
+      - name: Raporu kaydet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "animelog-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rapor
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Bölüm raporu $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
+          gh auth setup-git
+          for i in 1 2 3; do
+            git push -q origin HEAD:main && exit 0
+            git pull -q --rebase origin main
+          done
+          exit 1
+      - name: Sorun varsa bildir
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASLIK: Bölüm robotu sorunu
+          TAMAM: ${{ job.status == 'success' && steps.tara.outputs.kod == '0' }}
+        run: |
+          no=$(gh issue list --state open --search "in:title \"$BASLIK\"" --json number,title --jq "map(select(.title==\"$BASLIK\"))[0].number // empty")
+          if [ "$TAMAM" = "true" ]; then
+            [ -z "$no" ] || gh issue close "$no" --comment "Sorun geçti, tarama tamamlandı."
+            exit 0
+          fi
+          printf 'Bölüm taraması tamamlanamadı. Site etkilenmedi, eldeki son rapor duruyor.\n\n**Senin yapman gereken:** yok; Salı ya da Cuma yeniden denenecek. Tekrarlarsa Claude'"'"'a haber ver.\n' > bildirim.md
+          cat bildirim.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$no" ]; then gh issue edit "$no" --body-file bildirim.md; else gh issue create --title "$BASLIK" --body-file bildirim.md; fi
+          exit 1
