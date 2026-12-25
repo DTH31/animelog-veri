@@ -25,6 +25,7 @@ API anahtarı gerekmez; yalnızca Python'un kendi kütüphaneleri kullanılır.
     Bu dosya bilgisayarda ve GitHub robotunda (haber_robot.py) aynı kopyadır. Robotta ANIMELOG_ROBOT çalışma klasörünü gösterir;
     kataloglar oradan okunur, sonuç ve haber-durum.json oraya yazılır. YOUTUBE_API_KEY varsa fragmanlar önce resmî YouTube API'sinden,
     olmazsa aynı kanalların RSS akışından alınır. ANN yanıt vermezse manga haberleri MyAnimeList Haber akışından gelir.
+  * Aynı serinin 36 saat içindeki videolarından yalnızca en uzunu kalır. Tarihi geçen haberin fiili ("başlıyor" / "başladı") her turda düzeltilir.
   * Çevrilemeyen haber özgün metniyle ve "bek" işaretiyle yazılır; sonraki çalışmada önce bunlar çevrilir.
     Çıkış kodu: 0 sorunsuz, 2 hiçbir şey yazılmadı, 3 bir bölüm eski hâliyle kaldı, 1 beklenmeyen hata.
 
@@ -47,7 +48,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 try:
     sys.stdout.reconfigure(errors="replace")
@@ -303,6 +304,107 @@ HARIC = re.compile(r"#shorts|\bshorts?\b|\bclip\b|\bepisode\s*\d|\bep\.?\s*\d|\b
                    r"第\s*[\d０-９]+\s*[話回]|#\s*\d+\s*(?:予告|preview)|\bsummary\b|\bdigest\b|総集編|ダイジェスト|振り返り|おさらい|"
                    r"\bbest (?:moments|scenes)\b|\bcompilation\b", re.I)
 EN_UZUN = 600    # saniye; bundan uzun video fragman değildir (radyo programı, toplu gösterim, canlı yayın kaydı)
+
+
+BUYUK_TR = re.compile(r"(?<=\S )(Mangası|Mangasını|Mangasının|Romanı|Sonraki|Bölümde|Bitiyor|Bitti|İçin|Duyuruldu|Yayımlandı|Yayınlandı|Başlıyor|Başladı|"
+                      r"Geliyor|Çıkıyor|Çıktı|Çıkardı|Sona|Eriyor|Erdi|Oluyor|Uyarlanıyor|Fragmanı|Duyurusu|Tanıtımı|Yayında)\b")
+
+
+def baslik_yazim(t):
+    """Her Kelimesi Büyük yazılmış Türkçe başlık: seri ve kişi adlarında geçmeyen Türkçe sözcükler küçültülür."""
+    return BUYUK_TR.sub(lambda m: {"İ": "i"}.get(m.group(1)[0], m.group(1)[0].lower()) + m.group(1)[1:], t or "")
+
+
+# ---------------------------------------------------------------- tarih ile fiil uyumu
+AYLAR = "ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim kasım aralık".split()
+TARIH = re.compile(r"(?:\b(\d{1,2}) )?\b(" + "|".join(AYLAR) + r")(?: (20\d\d))?['’][dt][ae]\b", re.I)
+GECMIS = {"başla": "başladı", "gel": "geldi", "çık": "çıktı", "yayınlan": "yayınlandı", "yayımlan": "yayımlandı", "buluş": "buluştu", "gir": "girdi",
+          "uyarlan": "uyarlandı", "bit": "bitti", "er": "erdi", "dön": "döndü"}
+SIMDI = {"başla": "başlıyor", "gel": "geliyor", "çık": "çıkıyor", "yayınlan": "yayınlanıyor", "yayımlan": "yayımlanıyor", "buluş": "buluşuyor", "gir": "giriyor",
+         "uyarlan": "uyarlanıyor", "bit": "bitiyor", "er": "eriyor", "dön": "dönüyor"}
+GELECEK = {"başla": "başlayacak", "gel": "gelecek", "çık": "çıkacak", "yayınlan": "yayınlanacak", "yayımlan": "yayımlanacak", "buluş": "buluşacak", "gir": "girecek",
+           "uyarlan": "uyarlanacak", "bit": "bitecek", "er": "erecek", "dön": "dönecek"}
+ZAMAN_FIIL = {f: (k, z) for z, T in (("g", GECMIS), ("s", SIMDI), ("s", GELECEK)) for k, f in T.items()}     # fiil -> (kök, g: geçmiş / s: sürüyor ya da gelecek)
+CUMLE = re.compile(r"(?<=[.!?…])(?<!\b\d\.)(?<!\b\d\d\.)(?<!\b[A-ZÇĞİÖŞÜ]\.)\s+(?=[A-ZÇĞİÖŞÜ0-9\"“'(])")
+TRS = timezone(timedelta(hours=3))
+
+
+def zaman_duzelt(metin, ts, simdi):
+    """"8 Ekim 2026'da başlıyor" geçmişte kaldıysa "başladı"; "29 Aralık'ta çıktı" henüz gelmediyse "çıkıyor" olur.
+    Yalnızca tek tarihli ve bilinen bir fiille biten cümleye dokunulur; tarih, ad ve sayı değişmez. Her turda yeniden uygulanır."""
+    bugun, haber = (datetime.fromtimestamp(t / 1000, TRS).date() for t in (simdi, ts))
+    cumleler, gecti = CUMLE.split(metin or ""), False
+    for i, c in enumerate(cumleler):
+        f = re.search(r"([a-zçğıöşü]+)([.!…]*)$", c)
+        if not f or f.group(1) not in ZAMAN_FIIL:
+            continue
+        kok, z = ZAMAN_FIIL[f.group(1)]
+        yeni = f.group(1)
+        T = list(TARIH.finditer(c))
+        if len(T) == 1:
+            m = T[0]
+            if re.search(r"\w(?:[ae]n|[ıiuü]p|[dt][ıiuü]ğ[ıiuü])\b", c[m.end():f.start()]):      # tarih başka bir fiile ait: "8 Ekim'de başlayan ..."
+                continue
+            ay, g = AYLAR.index(m.group(2).lower().replace("i̇", "i")) + 1, int(m.group(1) or 0)
+            try:
+                def aralik(y):
+                    return (date(y, ay, g),) * 2 if g else (date(y, ay, 1), date(y + ay // 12, ay % 12 + 1, 1) - timedelta(days=1))
+                if m.group(3):
+                    a, b = aralik(int(m.group(3)))
+                else:                                          # yıl yazılmamış: gelecek zamanda haberden sonraki, geçmiş zamanda en çok 45 gün sonraki tarih
+                    a, b = next(q for q in map(aralik, (haber.year, haber.year + 1, haber.year + 2)) if q[1] >= haber - timedelta(days=3))
+                    if z == "g" and (a - haber).days > 45:
+                        a, b = aralik(a.year - 1)
+            except (ValueError, StopIteration):
+                continue
+            if b < bugun:
+                yeni, gecti = GECMIS[kok], True
+            elif a > bugun and z == "g":
+                yeni = SIMDI[kok]
+        elif not T and gecti and c.startswith("Yeni bölüm") and f.group(1) == GELECEK[kok]:
+            yeni = SIMDI[kok]                                  # "... başladı. Yeni bölümler her perşembe yayınlanıyor."
+        cumleler[i] = c[:f.start()] + yeni + f.group(2)
+    return " ".join(cumleler)
+
+
+# ---------------------------------------------------------------- aynı serinin tekrarı
+TEKRAR_MS = 36 * 3600000
+
+
+def ayni_seri(a, b):
+    if a.get("sz") and b.get("sz") and a["sz"] != b["sz"]:
+        return False
+    for k in ("aid", "mid"):
+        if a.get(k) and b.get(k):
+            return a[k] == b[k]
+    A, B = ((norm(x.get("sad")), norm(x.get("_ham") or x.get("baslik")), norm(x.get("baslik"))) for x in (a, b))
+    if A[0] and B[0]:
+        return A[0] == B[0]
+    if any(p[0] and len(p[0]) >= 8 and any((q + " ").startswith(p[0] + " ") for q in o[1:]) for p, o in ((A, B), (B, A))):
+        return True
+    for p, q in ((A[1], B[1]), (A[2], B[2])):                  # ad bilinmiyor: başlıkların ortak başlangıcı
+        n = 0
+        for u, v in zip(p.split(), q.split()):
+            if u != v:
+                break
+            n += 1
+        if n >= 4 and len(" ".join(p.split()[:n])) >= 18:
+            return True
+    return False
+
+
+def tekrarsiz(liste):
+    """Aynı serinin 36 saat içindeki videolarından yalnızca en uzunu (fragmanın kendisi) kalır; kısa kesitleri listeyi doldurmaz.
+    Manga haberinde aynı serinin aynı türden haberi bir kez geçer."""
+    out = []
+    for x in sorted(liste, key=lambda z: (-sure_sn(z.get("sure")), -z["ts"])):
+        if x.get("yt"):
+            if any(abs(x["ts"] - y["ts"]) <= TEKRAR_MS and ayni_seri(x, y) for y in out):
+                continue
+        elif x.get("mid") and any(y.get("mid") == x["mid"] and y.get("kat") == x.get("kat") for y in out):
+            continue
+        out.append(x)
+    return sorted(out, key=lambda z: -z["ts"])
 
 
 def kategori(baslik):
@@ -941,7 +1043,9 @@ Kurallar:
 3. Seri, karakter, stüdyo, dergi ve kişi adlarını ASLA çevirme ya da bozma (Chainsaw Man, Frieren, MAPPA, Weekly Shonen Jump...).
    Türkçe eki kesme işaretiyle ekle: Frieren'in, MAPPA'nın. "seri_adi" verilmişse seri adını HARFİ HARFİNE öyle yaz.
    Verilmemişse ve ad Japonca yazılmışsa adı Latin harflerine kendin çevirme; olduğu gibi bırak.
-4. Orijinalde olmayan bilgi ya da yorum ekleme."""
+4. Orijinalde olmayan bilgi ya da yorum ekleme.
+5. "tarih" haberin yayımlandığı gündür. Metindeki bir tarih bundan önceyse geçmiş zaman ("8 Ekim 2026'da başladı"), sonraysa
+   şimdiki ya da gelecek zaman ("11 Ocak 2027'de başlıyor") kullan. "tarih" değerini metne yazma."""
 
 
 def cevirmen():
@@ -985,7 +1089,8 @@ def turkceye_cevir(haberler):
     print(f"  {len(yeni)} yeni haber Türkçeye çevriliyor…")
     for i in range(0, len(yeni), 10):
         grup = yeni[i:i + 10]
-        paket = {x["id"]: {"baslik": x["_ham"], "metin": (x.get("_ham_ozet") or "")[:600], **({"seri_adi": x["sad"]} if x.get("sad") else {})} for x in grup}
+        paket = {x["id"]: {"baslik": x["_ham"], "metin": (x.get("_ham_ozet") or "")[:600],
+                          "tarih": datetime.fromtimestamp(x["ts"] / 1000, TRS).date().isoformat(), **({"seri_adi": x["sad"]} if x.get("sad") else {})} for x in grup}
         sonuc = cev(paket)
         if sonuc is None:
             return
@@ -1025,8 +1130,7 @@ def birlestir(eski, yeni, simdi):
         d[x["id"]] = x                           # aynı haber yeniden geldiyse güncel bilgi geçerli
     for k in ELENEN:
         d.pop(k, None)
-    liste = sorted(d.values(), key=lambda z: -z["ts"])
-    return liste[:EN_FAZLA]
+    return tekrarsiz(d.values())[:EN_FAZLA]
 
 
 def gorseller(anime, manga, gom):
@@ -1150,6 +1254,10 @@ def main():
     temizle_ic(manga)
     anime, kal_a = bolum_sec("Anime haberleri", anime, ilk_a, ca, len(KANALLAR))
     manga, kal_m = bolum_sec("Manga haberleri", manga, ilk_m, cm, len(MANGA_RSS))
+    for x in anime + manga:                       # tarih geçtikçe fiil de değişir; her turda bütün listeye uygulanır
+        if x.get("tr"):
+            x["baslik"] = baslik_yazim(zaman_duzelt(x.get("baslik"), x["ts"], simdi))
+            x["ozet"] = zaman_duzelt(x.get("ozet"), x["ts"], simdi)
     veri = {"v": 1, "guncelleme": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "anime": anime, "manga": manga}
     for x in anime:                               # süreyi yalnızca dosyaya girecek, süresi bilinmeyen videolar için bul
         if not x.get("sure"):
