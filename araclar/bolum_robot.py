@@ -39,7 +39,8 @@ SURE = int(os.environ.get("ANIMELOG_SURE") or 80) * 60      # bir turda MangaUpd
 TURLER = {"manga": {"manga", "doujinshi", "oel"}, "manhwa": {"manhwa"}, "manhua": {"manhua"}}
 UZUN = {21: 1180, 235: 1224}             # sitede toplamı bilerek boş tutulan seriler; 25 Ara 2026'da AniList'teki son bölüm (sitedeki YAYV)
 UZUN_T = "2026-12-25T00:00:00Z"
-DUZELT = {}                             # elle düzeltme: {"AniList kimliği": doğru sayı}; 0 yazılırsa o seride sayı gösterilmez
+DUZELT = {"109728": 0}                             # elle düzeltme: {"AniList kimliği": doğru sayı}; 0 yazılırsa o seride sayı gösterilmez
+#   109728 The Ice Guy and the Cool Girl: kaynaktaki 81, serinin internet sürümünün sayısı
 OKU = 2                                 # sayı okuma kuralının sürümü: değişince önceki turun yayınlanan sayısı temel alınmaz
 EN_AZ = int(os.environ.get("ANIMELOG_ENAZ") or 400)     # siteye giden dosyada bundan az manga varsa dosya yazılmaz
 KURAL = 2                               # eşleştirme kuralının sürümü: değişince eşleşmeyenler yeniden aranır
@@ -83,8 +84,8 @@ def mu(yol, veri=None):
     return False
 
 
-def al_manga(ids):
-    q = ("query($i:[Int]){Page(page:1,perPage:50){media(id_in:$i,type:MANGA){id idMal status chapters volumes "
+def al_manga(ids):                       # version:2 olmadan AniList "arada" olan seriyi de RELEASING diye verir
+    q = ("query($i:[Int]){Page(page:1,perPage:50){media(id_in:$i,type:MANGA){id idMal status(version:2) chapters volumes "
          "startDate{year} title{romaji english native} synonyms}}}")
     r = {}
     for i in range(0, len(ids), 50):
@@ -94,7 +95,7 @@ def al_manga(ids):
 
 
 def al_anime(ids):
-    q = "query($i:[Int]){Page(page:1,perPage:50){media(idMal_in:$i,type:ANIME){idMal status episodes nextAiringEpisode{episode airingAt}}}}"
+    q = "query($i:[Int]){Page(page:1,perPage:50){media(idMal_in:$i,type:ANIME){idMal status(version:2) episodes nextAiringEpisode{episode airingAt}}}}"
     r = {}
     for i in range(0, len(ids), 50):
         for x in al(q, i=ids[i:i + 50]).get("media") or []:
@@ -283,6 +284,12 @@ def anime_karar(p, x, ml, gecmis, simdi, once):
 
 
 # ---------- siteye giden dosya ----------
+def ara_mi(r, x, md):
+    """Arada mı, sürüyor mu? AniList, katalog (MyAnimeList) ve MangaUpdates'ten en az ikisi aynı şeyi demeli; yoksa katalogdaki durum kalır."""
+    oy = [{"HIATUS": "A", "RELEASING": "S"}.get((x or {}).get("status")), "A" if r["dur"] == "HIATUS" else "S", md if md in ("A", "S") else None]
+    return "A" if oy.count("A") >= 2 else "S" if oy.count("S") >= 2 else oy[1]
+
+
 def site_dosyasi(damga, L, X, K, anime, once):
     """Kararları siteye giden biçime çevirir ve önceki dosyanın üstüne ekler: sayı küçülmez, biten seri geri dönmez, okunamayan seride eski değer kalır."""
     kat, M, A = {str(r["id"]): r for r in L}, {}, {}
@@ -291,7 +298,7 @@ def site_dosyasi(damga, L, X, K, anime, once):
         if o["s"] == "bitti" and o["ust"] >= 2:
             M[k] = {"dur": "B", "bol": o["bol"], **({"cilt": o["cilt"]} if o.get("cilt") else {})}
         elif r["dur"] != "FINISHED":
-            s = {"HIATUS": "A", "RELEASING": "S"}.get((X.get(r["id"]) or {}).get("status")) or ("A" if r["dur"] == "HIATUS" else "S")
+            s = ara_mi(r, X.get(r["id"]), o.get("md"))
             yay = o.get("yay") if o["s"] in ("suruyor", "ara", "bekle", "elle") else None
             yay = None if r.get("bol") else yay                # katalogda toplam yazan seride yayınlanan sayı gösterilmez
             if yay or (s == "A") != (r["dur"] == "HIATUS"):
@@ -302,7 +309,7 @@ def site_dosyasi(damga, L, X, K, anime, once):
             if r and not (n and n["dur"] == "B" and n["bol"] >= e["bol"]):
                 M[k] = e
         elif r and r["dur"] != "FINISHED" and e.get("yay") and not r.get("bol") and (not n or n["dur"] != "B"):
-            M[k] = {**(n or e), "yay": max(e["yay"], (n or {}).get("yay") or 0)}
+            M[k] = {**e, "dur": ara_mi(r, X.get(r["id"]), K[k].get("md")), "yay": max(e["yay"], (n or {}).get("yay") or 0)}
     for k, v in DUZELT.items():
         if k in M and M[k]["dur"] != "B":
             M[k] = {**{a: b for a, b in M[k].items() if a != "yay"}, **({"yay": v} if v else {})}
@@ -458,6 +465,9 @@ def tara():
         ara = simdi - datetime.fromisoformat(e["t"].replace("Z", "+00:00")) >= timedelta(hours=20) if ayni else False
         if m and m.get("ham"):
             o["mu"] = m["ham"]
+        md = m.get("dur") if m else e.get("md")                # MangaUpdates'in durumu: arada mı sorusunda üçüncü oy
+        if md:
+            o["md"] = md
         o["ust"] = e.get("ust", 1) + (1 if ara else 0) if ayni else 1
         o["t"] = e["t"] if ayni and not ara else damga         # aynı gün iki kez çalıştırmak ikinci tarama sayılmaz
         if e.get("yay"):
