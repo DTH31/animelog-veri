@@ -25,7 +25,7 @@ API anahtarı gerekmez; yalnızca Python'un kendi kütüphaneleri kullanılır.
     Bu dosya bilgisayarda ve GitHub robotunda (haber_robot.py) aynı kopyadır. Robotta ANIMELOG_ROBOT çalışma klasörünü gösterir;
     kataloglar oradan okunur, sonuç ve haber-durum.json oraya yazılır. YOUTUBE_API_KEY varsa fragmanlar önce resmî YouTube API'sinden,
     olmazsa aynı kanalların RSS akışından alınır. ANN yanıt vermezse manga haberleri MyAnimeList Haber akışından gelir.
-  * Aynı serinin 36 saat içindeki videolarından yalnızca en uzunu kalır. Tarihi geçen haberin fiili ("başlıyor" / "başladı") her turda düzeltilir.
+  * Aynı serinin 3 gün içindeki videolarından yalnızca biri (en yeni tam fragman) kalır. Tarihi geçen haberin fiili ("başlıyor" / "başladı") her turda düzeltilir.
   * Çevrilemeyen haber özgün metniyle ve "bek" işaretiyle yazılır; sonraki çalışmada önce bunlar çevrilir.
     Çıkış kodu: 0 sorunsuz, 2 hiçbir şey yazılmadı, 3 bir bölüm eski hâliyle kaldı, 1 beklenmeyen hata.
 
@@ -368,7 +368,7 @@ def zaman_duzelt(metin, ts, simdi):
 
 
 # ---------------------------------------------------------------- aynı serinin tekrarı
-TEKRAR_MS = 36 * 3600000
+TEKRAR_MS = 72 * 3600000
 
 
 def ayni_seri(a, b):
@@ -382,6 +382,10 @@ def ayni_seri(a, b):
         return A[0] == B[0]
     if any(p[0] and len(p[0]) >= 8 and any((q + " ").startswith(p[0] + " ") for q in o[1:]) for p, o in ((A, B), (B, A))):
         return True
+    ham = [x.get("_ham") or "" for x in (a, b)]                # özgün başlık (çoğu Japonca): tırnak içindeki seri adı ya da ortak başlangıç
+    p, q = (_sade(anime_adi_adayi(t)) for t in ham)
+    if len(p) >= 6 and p == q or all(JP.search(t) for t in ham) and len(os.path.commonprefix([_sade(t) for t in ham])) >= 12:
+        return True
     for p, q in ((A[1], B[1]), (A[2], B[2])):                  # ad bilinmiyor: başlıkların ortak başlangıcı
         n = 0
         for u, v in zip(p.split(), q.split()):
@@ -390,14 +394,15 @@ def ayni_seri(a, b):
             n += 1
         if n >= 4 and len(" ".join(p.split()[:n])) >= 18:
             return True
-    return False
+    p, q = A[2].split(), " " + B[2] + " "                      # aynı uzun ad başlığın başka yerinde: "Gekijouban Kusuriya no ..." / "Kusuriya no ..."
+    return any(len(t) >= 24 and " " + t + " " in q for t in (" ".join(p[i:i + 5]) for i in range(len(p) - 4)))
 
 
 def tekrarsiz(liste):
-    """Aynı serinin 36 saat içindeki videolarından yalnızca en uzunu (fragmanın kendisi) kalır; kısa kesitleri listeyi doldurmaz.
+    """Aynı serinin 3 gün içindeki videolarından yalnızca biri kalır: en yeni tam fragman (en az 1 dakika), yoksa en uzunu.
     Manga haberinde aynı serinin aynı türden haberi bir kez geçer."""
     out = []
-    for x in sorted(liste, key=lambda z: (-sure_sn(z.get("sure")), -z["ts"])):
+    for x in sorted(liste, key=lambda z: (0, -z["ts"]) if sure_sn(z.get("sure")) >= 60 else (1, -sure_sn(z.get("sure")), -z["ts"])):
         if x.get("yt"):
             if any(abs(x["ts"] - y["ts"]) <= TEKRAR_MS and ayni_seri(x, y) for y in out):
                 continue
