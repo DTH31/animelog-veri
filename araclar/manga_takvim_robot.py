@@ -13,6 +13,8 @@ Kurallar
   (haftalıkta son çıkış en çok 21, iki haftalıkta 35 gün önce). Bitmiş seri girmez.
 - Günü sık değişen seri "düzensiz" (d:1) işaretlenir. Hiçbir gelecek tarih üretilmez.
 - Çıkan bölüm, sitedeki yayınlanan sayıdan (bolum-v1.json) ilerideyse o sayı da yükselir; asla küçülmez, toplam yazılmaz.
+  Tek başına uzak bir numara (94'ten 109'a) yükseltmez; ardışık çıkışlarla desteklenmesi gerekir.
+- Aynı seriyi iki grup farklı bölümden çeviriyorsa öndeki çevirinin günü geçerlidir.
 - Boş, bozuk ya da öncekinin %60'ından küçük takvim yayınlanmaz; eskisi kalır."""
 import json
 import os
@@ -38,6 +40,7 @@ TEKRAR = 3                              # her tur, son başarılı turdan bu kad
 EN_AZ = int(os.environ.get("ANIMELOG_ENAZ") or 60)
 ESIK_GUN = 5                            # bir kaynak bu kadar gün alınamazsa bildirilir
 SIFIR = date(1970, 1, 1)
+GERI = {"85563": (109, 94)}             # 25 Aralık'taki ilk turun tek MangaDex kaydıyla yanlış yükselttiği sayı; bir kez 94'e döner
 GUNLER = "Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi Pazar".split()
 
 
@@ -178,13 +181,42 @@ def md_cikis(bas, bugun, simdi, havuz, tablo):
 
 
 # ---------- hesap ----------
+def on_sira(B):
+    """Aynı seriyi iki grup farklı yerden çevirebilir. En yeni bölümden geriye inip yalnızca günü de geriye giden bölümleri tutar:
+    arkadan gelen ikinci çeviri günü bozmaz. En büyük numara yalnız kalıyorsa (yazım hatası) bir sonrakiyle denenir."""
+    n, en = len(set(B.values())), {}
+    for ust in sorted(B, reverse=True):
+        K, g = {}, B[ust]
+        for b in sorted((b for b in B if b <= ust), reverse=True):
+            if B[b] <= g:
+                K[b] = g = B[b]
+        k = len(set(K.values()))
+        if k * 4 >= n and k >= min(n, 2):
+            return K
+        en = K if k > len(set(en.values())) else en
+    return en
+
+
+def destekli(B, yay):
+    """yay'dan ileri en büyük güvenilir bölüm: ya en çok 3 ileride ya da hemen altında en az iki bölüm daha çıkmış. Tek başına uzak numara sayılmaz."""
+    Y = sorted((b for b in B if yay < int(b) <= yay + 15), reverse=True)     # daha büyük sıçramaya bölüm robotu karar verir
+    return next((int(b) for b in Y if b - yay < 4 or sum(1 for x in Y if b - 6 <= x < b) >= 2), 0)
+
+
+def eski_ceviri(ust, r, yay, sr):
+    """Japon mangasında sezon numarası olmaz: çıkanlar bilinen sayının çok gerisindeyse eski bölümler yeniden çevriliyordur."""
+    if r.get("fmt") != "manga":
+        return False
+    c = re.search(r"(\d+) cilde göre az", str((sr or {}).get("n") or ""))
+    return ust < yay * 0.7 if yay else bool(c) and ust < int(c[1]) * 3
+
+
 def seri_hesapla(B, yay, bugun):
     """B: {bölüm: gün}. Döner: ({"g", "s", "son", "bol", "d"}, "") ya da (None, neden girmedi)"""
-    if yay:                                                    # yazım hatası olan çok büyük numara
-        A = {b: g for b, g in B.items() if b <= yay * 1.3 + 5}
+    if yay:                                                    # yay_yukselt'in doğrulamadığı ileri numara (yazım hatası olabilir)
+        A = {b: g for b, g in B.items() if b < yay + 1}
         B = A if len(A) >= 2 else B
-    ust = {b: g for b, g in B.items() if b >= max(B) * 0.7}    # eski bölümlerin yeniden çevrilmesi günü bozmasın
-    B = ust if len(ust) >= 2 else B
+    B = on_sira(B)
     T = sorted(set(B.values()))                                # aynı gün toplu gelen bölümler tek çıkış günüdür
     if len(T) < 2:
         return None, "tek"
@@ -200,7 +232,7 @@ def seri_hesapla(B, yay, bugun):
     g = next(x for x in reversed(hg) if say[x] == en)          # eşitlikte en son çıkışın günü
     yakin = sum(1 for x in hg if min((x - g) % 7, (g - x) % 7) <= 1)
     son = max(B)
-    if yay and (son < yay or son > yay * 1.3 + 5):             # sezonluk ya da farklı numaralama: sitedeki sayı geçerli
+    if yay and not yay <= son < yay + 1:                       # sezonluk numara ya da doğrulanmamış sıçrama: sitedeki sayı geçerli
         son = yay
     return {"g": g, "s": s, "son": T[-1], "bol": son, "d": len(T) >= 4 and yakin < len(T) * 0.6 and sum(c for _, c in say.most_common(2)) < len(T) * 0.8}, ""
 
@@ -228,13 +260,18 @@ def fren(v, eski, kimlikler, bugun):
     return ""
 
 
-def yay_yukselt(bd, cik, damga):
+def yay_yukselt(bd, C, damga, geri=()):
     """Sitedeki yayınlanan sayıyı gerçek çıkışla günceller. Yalnızca büyür; toplamı kesinleşen (B) ve sayısı bilinmeyen seriye dokunulmaz."""
     n = 0
-    for k, x in cik.items():
+    for k, B in C.items():
         o = (bd.get("manga") or {}).get(str(k)) or {}
-        if o.get("yay") and o.get("dur") != "B" and o["yay"] < int(x) <= o["yay"] + 15:     # daha büyük sıçramaya bölüm robotu karar verir
-            o["yay"], n = int(x), n + 1
+        if not o.get("yay") or o.get("dur") == "B":
+            continue
+        if k in GERI and k not in geri and o["yay"] == GERI[k][0]:
+            o["yay"], n = GERI[k][1], n + 1
+        x = destekli([float(b) for b in B], o["yay"])
+        if x:
+            o["yay"], n = x, n + 1
     if n:
         bd["tm"] = damga
     return n
@@ -289,9 +326,12 @@ def tara():
         if not tamam:
             neden = "iki kaynak da yanıt vermedi"
         else:
-            cik = {int(a): max(float(b) for b in B) for a, B in C.items()}
-            yuk = yay_yukselt(bd, cik, damga)
+            yuk = yay_yukselt(bd, C, damga, st.get("geri") or ())
+            seri = (oku(BOLUM_DURUM) or {}).get("seri") or {}
             for a, B in C.items():
+                if eski_ceviri(max(map(float, B)), havuz[int(a)], (ek.get(a) or {}).get("yay"), seri.get(a)):
+                    E["eski"] += 1
+                    continue
                 x, n = seri_hesapla({float(b): g for b, g in B.items()}, (ek.get(a) or {}).get("yay"), bugun)
                 if x:
                     L[int(a)] = x
@@ -312,6 +352,7 @@ def tara():
         yaz(CIKTI, v)
         if yuk:
             yaz(BOLUM, bd)
+        st["geri"] = sorted(GERI)                              # düzeltme bir kez uygulanır; seri gerçekten 109'a gelince geri alınmaz
     uzun = [ad for ad, k in st["kaynak"].items() if k.get("neden") and simdi - (an(k.get("son") or k.get("ilk")) or simdi) > timedelta(days=ESIK_GUN)]
     if kat:                                                    # katalog okunamadıysa toplanan çıkışlar olduğu gibi kalır
         yaz(KAYIT, {**st, "t": damga})
@@ -324,8 +365,8 @@ def tara():
         F = Counter(havuz[a]["fmt"] for a in L)
         m += ["", "| Gün | Seri | En popülerleri |", "|---|---|---|"] + [f"| {GUNLER[i]} | {len(G[str(i)])} | {', '.join(havuz[x['id']]['ad'][:30].replace('|', '/') for x in G[str(i)][:5])} |" for i in range(7)]
         m += ["", f"Manga {F['manga']}, manhwa {F['manhwa']}, manhua {F['manhua']} · iki haftada bir {sum(x['s'] == '2h' for x in L.values())} · düzensiz {sum(x['d'] for x in L.values())}",
-              "", f"Takvime girmeyen: tek çıkışı olan {E['tek']}, seyrek çıkan {E['seyrek']}, bir süredir yeni bölümü gelmeyen {E['durmus']}.",
-              "", f"Yayınlanan sayısı yükselen seri: {yuk}."]
+              "", f"Takvime girmeyen: tek çıkışı olan {E['tek']}, seyrek çıkan {E['seyrek']}, bir süredir yeni bölümü gelmeyen {E['durmus']}, eski bölümleri yeniden çevrilen {E['eski']}.",
+              "", f"Yayınlanan sayısı güncellenen seri: {yuk}."]
     if uzun:
         m += ["", f"> ⚠️ {' ve '.join(uzun)} {ESIK_GUN} günden uzun süredir alınamıyor."]
     m = "\n".join(m + ["", "Kaynaklar: MangaUpdates (mangaupdates.com), MangaDex (mangadex.org).", ""])
