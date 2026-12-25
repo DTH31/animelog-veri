@@ -1,6 +1,6 @@
 # Bölüm sayıları raporu
 
-**25 Ara 2026 01:30** · 2. tarama · **Yalnızca rapor: sitede hiçbir sayı değişmedi.**
+**25 Ara 2026 05:17** · 3. tarama · **Yalnızca rapor: sitede hiçbir sayı değişmedi.**
 
 ## Özet
 
@@ -11,7 +11,7 @@
 | Eşleşmeyen | 11 |
 | Sırası gelmeyen (sonraki tarama) | - |
 | **Yayınlanan son bölümü bulunan** | **567** |
-| Önceki taramadan beri yeni bölümü çıkan | - |
+| Önceki taramadan beri yeni bölümü çıkan | 4 |
 | Bittiği iki taramada doğrulanan | - |
 | Bitmiş görünen, ikinci taramayı bekleyen | - |
 | Tek kaynağın “bitti” dediği | 30 |
@@ -56,7 +56,7 @@ MangaUpdates lisanslanan serilerde çeviriyi izlemeyi bırakabiliyor ya da yaln�
 | Goblin Slayer | Sürüyor | Sürüyor, sayı gösterilmeyecek | 18 cilde göre az: son bölüm 16 |
 | Smoking Behind the Supermarket with You | Sürüyor | Sürüyor, sayı gösterilmeyecek | 9 cilde göre az: son bölüm 31 |
 | The Case Study of Vanitas | Sürüyor | Sürüyor, sayı gösterilmeyecek | 11 cilde göre az: son bölüm 29 |
-| SSS-Class Revival Hunter | Sürüyor | Sürüyor, sayı gösterilmeyecek | sezonlu numara: son bölüm 163 |
+| SSS-Class Revival Hunter | Sürüyor | Sürüyor, sayı gösterilmeyecek | sezonlu numara: son bölüm 164 |
 | A Sign of Affection | Sürüyor | Sürüyor, sayı gösterilmeyecek | 15 cilde göre az: son bölüm 37 |
 | Kakegurui - Compulsive Gambler - | Sürüyor | Sürüyor, sayı gösterilmeyecek | 22 cilde göre az: son bölüm 9 |
 | Zom 100: Bucket List of the Dead | Sürüyor | Sürüyor, sayı gösterilmeyecek | 23 cilde göre az: son bölüm 45 |
