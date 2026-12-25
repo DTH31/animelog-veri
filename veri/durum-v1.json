@@ -1,33 +1,33 @@
 {
  "v": 1,
- "t": "2026-12-25T06:04:30Z",
+ "t": "2026-12-25T17:40:15Z",
  "bolumler": {
   "anime": {
-   "son_deneme": "2026-12-25T06:03:33Z",
-   "son_basari": "2026-12-25T06:03:33Z",
+   "son_deneme": "2026-12-25T17:39:16Z",
+   "son_basari": "2026-12-25T17:39:16Z",
    "hata": 0,
    "adet": 18,
    "neden": ""
   },
   "manga": {
-   "son_deneme": "2026-12-25T06:03:33Z",
-   "son_basari": "2026-12-25T06:03:33Z",
+   "son_deneme": "2026-12-25T17:39:16Z",
+   "son_basari": "2026-12-25T17:39:16Z",
    "hata": 0,
    "adet": 18,
    "neden": ""
   },
   "takvim": {
-   "son_deneme": "2026-12-25T06:04:30Z",
-   "son_basari": "2026-12-25T06:04:30Z",
+   "son_deneme": "2026-12-25T17:40:15Z",
+   "son_basari": "2026-12-25T17:40:15Z",
    "hata": 0,
-   "adet": 146,
+   "adet": 148,
    "neden": ""
   },
   "yaklasan": {
-   "son_deneme": "2026-12-25T06:04:30Z",
-   "son_basari": "2026-12-25T06:04:30Z",
+   "son_deneme": "2026-12-25T17:40:15Z",
+   "son_basari": "2026-12-25T17:40:15Z",
    "hata": 0,
-   "adet": 140,
+   "adet": 142,
    "neden": ""
   }
  },
