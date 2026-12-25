@@ -1,7 +1,10 @@
-name: Yaş derecelendirmesi (deneme)
+name: Yaş derecelendirmesi
 
-# Yalnızca elle çalışır. Siteye hiçbir şey göndermez; yalnızca "rapor" klasörüne yas-rapor.md, yas-onizleme.json, yas-durum.json yazar.
+# Pazar 05.47'de (Türkiye) ve elle çalışır. Yalnızca siteye yeni eklenen seri ve sezonları sorar; yeni seri yoksa birkaç saniyede biter.
+# veri/yas-v1.json (site) ile "rapor" klasörünü yazar, sonra veri adresini yeniler. Eksik tarama siteye gitmez.
 on:
+  schedule:
+    - cron: "47 2 * * 0"
   workflow_dispatch:
 
 permissions: {}
@@ -15,12 +18,14 @@ defaults:
     shell: bash
 
 jobs:
-  tara:
-    name: Yaş verisini tara
+  rapor:
+    name: 1 Yaş verisini tara
     runs-on: ubuntu-latest
     timeout-minutes: 240
     permissions:
       contents: write
+    outputs:
+      kod: ${{ steps.tara.outputs.kod }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,26 +39,58 @@ jobs:
         run: |
           kod=0
           python3 araclar/yas_robot.py || kod=$?
-          python3 araclar/gizli_tara.py rapor
+          python3 araclar/gizli_tara.py rapor veri
           echo "kod=$kod" >> "$GITHUB_OUTPUT"
-          [ ! -f rapor/yas-rapor.md ] || head -c 900000 rapor/yas-rapor.md >> "$GITHUB_STEP_SUMMARY"
       - name: Raporu kaydet
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "animelog-robot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for a in rapor/yas-*; do [ ! -f "$a" ] || git add "$a"; done
+          for a in rapor/yas-* veri/yas-v1.json; do [ ! -f "$a" ] || git add "$a"; done
           git diff --cached --quiet && exit 0
-          git commit -q -m "Yaş denemesi $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
+          git commit -q -m "Yaş derecelendirmesi $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
           gh auth setup-git
           for i in 1 2 3; do
             git push -q origin HEAD:main && exit 0
             git pull -q --rebase origin main
           done
           exit 1
-      - name: Eksik kaldıysa bildir
-        if: ${{ steps.tara.outputs.kod != '0' }}
+
+  yayin:
+    name: 2 Veri adresine koy
+    needs: rapor
+    concurrency:
+      group: animelog-veri
+      cancel-in-progress: false
+    uses: ./.github/workflows/veri-yayin.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+  bildir:
+    name: 3 Sorun varsa bildir
+    needs: [rapor, yayin]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Durumu değerlendir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASLIK: Yaş robotu sorunu
+          TAMAM: ${{ needs.rapor.result == 'success' && needs.rapor.outputs.kod == '0' && needs.yayin.result == 'success' }}
         run: |
-          echo "Tarama eksik kaldı. Görevi yeniden çalıştırınca kaldığı yerden sürer."
+          no=$(gh issue list --state open --search "in:title \"$BASLIK\"" --json number,title --jq "map(select(.title==\"$BASLIK\"))[0].number // empty")
+          if [ "$TAMAM" = "true" ]; then
+            [ -z "$no" ] || gh issue close "$no" --comment "Sorun geçti, tarama tamamlandı."
+            exit 0
+          fi
+          printf 'Yaş taraması tamamlanamadı. Sitede eldeki son sağlam yaş etiketleri duruyor.\n\n**Senin yapman gereken:** yok; Pazar günü yeniden denenecek. Tekrarlarsa Claude'"'"'a haber ver.\n' > bildirim.md
+          cat bildirim.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$no" ]; then gh issue edit "$no" --body-file bildirim.md; else gh issue create --title "$BASLIK" --body-file bildirim.md; fi
           exit 1
