@@ -500,6 +500,11 @@ def sure_yaz(sn):
     return f"{sa}:{dk:02d}:{s_:02d}" if sa else f"{dk}:{s_:02d}"
 
 
+AD_ON = r"[^a-z0-9]*(?:(?:tv|anime|the|movie|film|official|new|gekijouban|eiga)[^a-z0-9]+)*"
+AD_SON = (r"(?:$|(?!'s\b)[^a-z0-9\s]|\s+(?:$|[^a-z0-9\s]|\d|(?:season|part|cour|official|main|final|teaser|trailer|pv|cm|movie|the movie|tv|anime|new|opening|promo|"
+          r"promotional|special|episode|ep|announcement|sezon|filmi|fragmani|fragman|resmi|ana|tanitim)\b))")
+
+
 class AnimeEslestir:
     def __init__(self):
         self.ad = []        # (normalize ad, seri id)
@@ -517,7 +522,7 @@ class AnimeEslestir:
                     if isinstance(p[0], int):
                         self.mal.setdefault(p[0], sid)
             for a in adlar:
-                n = norm(a)
+                n = norm(re.sub("[’‘`]", "'", str(a or "")))
                 if len(n) >= 5 or (" " in n and len(n) >= 4):
                     self.ad.append((n, sid))
         self.ad.sort(key=lambda x: -len(x[0]))
@@ -527,13 +532,20 @@ class AnimeEslestir:
         return self.mal.get(mid)
 
     def bul(self, baslik):
-        t = " " + norm(baslik) + " "
+        """Başlıkta geçen katalog serisi. Kısa adlar (Another, Kekkaishi) başka adların içinde de geçtiği için yalnızca başlığın başında ve
+        ardından ayraç ya da "Season 2", "Trailer" gibi bir sözcük gelirse kabul edilir."""
+        baslik = re.sub("[’‘`]", "'", str(baslik or ""))
+        t, ham = " " + norm(baslik) + " ", unicodedata.normalize("NFKD", str(baslik or "")).encode("ascii", "ignore").decode().lower().replace("&", " and ")
         for n, sid in self.ad:
-            if " " + n + " " in t:
+            if " " + n + " " not in t:
+                continue
+            k = n.split()
+            if len(k) >= 3 or len(k) == 2 and len(n) >= 12 or re.match(AD_ON + r"[^a-z0-9]+".join(k) + AD_SON, ham):
                 return sid
         return None
 
 
+AES = 2                              # AniList'ten bulunan bağın kural sürümü (1: kısa adlar yanlış eşleşebiliyordu)
 JP = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 ANIME_SORGU = """query($s:String){Page(perPage:5){media(search:$s,type:ANIME,isAdult:false){idMal title{romaji english native} synonyms}}}"""
 
@@ -570,9 +582,9 @@ def seri_adi_bul(x, temiz, es):
         if _sade(a) in {_sade(y) for y in [t.get("romaji"), t.get("english"), t.get("native")] + list(m.get("synonyms") or [])} - {""}:
             x["sad"] = (t.get("english") if not JP.search(temiz) else None) or t.get("romaji") or t.get("english") or ""
             sid = es.malden(m.get("idMal"))
-            sid = sid or es.bul(" ".join(str(y) for y in (t.get("romaji"), t.get("english")) if y))
+            sid = sid or es.bul(t.get("romaji")) or es.bul(t.get("english"))
             if sid and not x.get("aid"):
-                x["aid"], x["aes"] = sid, 1
+                x["aid"], x["aes"] = sid, AES
             return
 
 
@@ -688,9 +700,9 @@ def anime_haberleri(eski, simdi):
                  "kanal": k["ad"], "kat": kat, "ts": ts, "sure": sure_yaz(v["sn"]) or e.get("sure", ""), "aid": es.bul(temiz)}
             if e.get("sad"):
                 x["sad"] = e["sad"]
-            if not x["aid"] and e.get("aid") and e.get("aes"):
-                x["aid"], x["aes"] = e["aid"], 1          # daha önce AniList'ten bulunmuş eşleşme
-            if (not x["aid"] or JP.search(temiz)) and not e.get("sad"):
+            if not x["aid"] and e.get("aid") and e.get("aes") == AES:
+                x["aid"], x["aes"] = e["aid"], AES        # daha önce AniList'ten bulunmuş eşleşme
+            if (not x["aid"] or JP.search(temiz)) and (not e.get("sad") or e.get("aes", AES) != AES):      # eski kuralla bağlanan yeniden aranır
                 seri_adi_bul(x, temiz, es)
             if sz:
                 x["sz"] = sz
