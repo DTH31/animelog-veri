@@ -1,0 +1,59 @@
+name: Yaş derecelendirmesi (deneme)
+
+# Yalnızca elle çalışır. Siteye hiçbir şey göndermez; yalnızca "rapor" klasörüne yas-rapor.md, yas-onizleme.json, yas-durum.json yazar.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: animelog-yas
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tara:
+    name: Yaş verisini tara
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Tara
+        id: tara
+        env:
+          MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          kod=0
+          python3 araclar/yas_robot.py || kod=$?
+          python3 araclar/gizli_tara.py rapor
+          echo "kod=$kod" >> "$GITHUB_OUTPUT"
+          [ ! -f rapor/yas-rapor.md ] || head -c 900000 rapor/yas-rapor.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Raporu kaydet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "animelog-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for a in rapor/yas-*; do [ ! -f "$a" ] || git add "$a"; done
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Yaş denemesi $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
+          gh auth setup-git
+          for i in 1 2 3; do
+            git push -q origin HEAD:main && exit 0
+            git pull -q --rebase origin main
+          done
+          exit 1
+      - name: Eksik kaldıysa bildir
+        if: ${{ steps.tara.outputs.kod != '0' }}
+        run: |
+          echo "Tarama eksik kaldı. Görevi yeniden çalıştırınca kaldığı yerden sürer."
+          exit 1
