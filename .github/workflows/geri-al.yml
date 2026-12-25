@@ -1,13 +1,13 @@
 name: Geri al
 
-# Yalnızca elle çalışır: veri adresindeki haberleri, takvimi ya da bölüm sayılarını bir önceki sağlam sürüme döndürür.
+# Yalnızca elle çalışır: veri adresindeki haberleri, takvimleri ya da bölüm sayılarını bir önceki sağlam sürüme döndürür.
 on:
   workflow_dispatch:
     inputs:
       neyi:
         description: "Hangisi geri alınsın?"
         type: choice
-        options: [Haberler, Anime takvimi, Yaklaşan, Bölüm sayıları]
+        options: [Haberler, Anime takvimi, Yaklaşan, Bölüm sayıları, Manga takvimi]
         default: Haberler
 
 permissions: {}
@@ -38,7 +38,7 @@ jobs:
           NEYI: ${{ inputs.neyi }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          case "$NEYI" in "Anime takvimi") d=veri/takvim-v2.json;; Yaklaşan) d=veri/yaklasan-v1.json;; "Bölüm sayıları") d=veri/bolum-v1.json;; *) d=veri/haberler-v1.json;; esac
+          case "$NEYI" in "Anime takvimi") d=veri/takvim-v2.json;; Yaklaşan) d=veri/yaklasan-v1.json;; "Bölüm sayıları") d=veri/bolum-v1.json;; "Manga takvimi") d=veri/manga-takvim-v1.json;; *) d=veri/haberler-v1.json;; esac
           onceki=$(git log --format=%H -- "$d" | sed -n 2p)
           if [ -z "$onceki" ]; then echo "Daha eski bir sürüm yok." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
           git checkout -q "$onceki" -- "$d"
