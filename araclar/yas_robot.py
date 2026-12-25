@@ -1,18 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Animelog yaş robotu, DENEME sürümü (yalnızca GitHub'da çalışır; .github/workflows/yas-deneme.yml çağırır).
+"""Animelog yaş robotu (yalnızca GitHub'da çalışır; .github/workflows/yas-deneme.yml çağırır).
 
-  python3 araclar/yas_robot.py     rapor/yas-rapor.md, rapor/yas-onizleme.json ve rapor/yas-durum.json yazar
+  python3 araclar/yas_robot.py     veri/yas-v1.json (siteye giden), rapor/yas-rapor.md ve rapor/yas-durum.json yazar
 
-Deneme sürümü veri/ klasörüne hiç yazmaz, siteye hiçbir şey gitmez. Kataloglar siteden yalnızca okunur.
-Kaynaktan bir kez okunan bilgi yas-durum.json'da saklanır: yarıda kalırsa kaldığı yerden sürer, sonra yalnızca yeni seriler sorulur.
+Kaynaktan bir kez okunan bilgi yas-durum.json'da saklanır: sonraki turlarda yalnızca yeni eklenen seri ve sezonlar sorulur.
+Kaynağın boş bıraktığı değerlere ayda bir yeniden bakılır. Kataloglar siteden yalnızca okunur. Tarama eksik kalırsa ya da
+güvenlik freni tutarsa siteye giden dosya değişmez.
 
 Kurallar (kullanıcı kararı, 25 Ara 2026)
-- Anime: MyAnimeList "rating". g, pg = Genel · pg_13 = 13+ · r, r+ = 17+ · rx = 18+. r ya da r+ olup AniList'te Nudity (açık çıplaklık)
-  etiketi SINIR ve üstündeyse 18+. Ana hikâyedeki TV / ONA / filmlerin en yükseği alınır; OVA ve özel bölümler sayılmaz.
-- Manga: yetişkin işareti ya da güçlü Nudity = 18+ · güçlü Gore, MangaDex "erotica" ya da iki kaynaklı Ecchi = 17+ · çocuk serisi = Genel · kalan 13+.
-  Animesinin R olması mangayı yükseltmez (Death Note mangası 13+). Shounen, Seinen gibi hedef kitle bilgisi yaş belirlemez.
+- Anime: MyAnimeList "rating". g, pg = Genel · pg_13 = 13+ · r, r+ = 17+ · rx = 18+. r+ olup AniList'te Nudity (çıplaklık) etiketi
+  SINIR ve üstündeyse 18+; r tek başına 18+ olmaz. Ana hikâyedeki TV / ONA / filmlerin en yükseği; OVA ve özel bölümler sayılmaz.
+- Manga: yetişkin işareti = 18+ · güçlü Nudity, ikinci bir kaynak (MangaDex "erotica" ya da animesinin r+ olması) doğrularsa 18+, yoksa 17+ ·
+  çok kanlı (Gore en az KAN), MangaDex "erotica" ya da iki işaretli Ecchi = 17+ · çocuk serisi = Genel · kalan 13+.
+  Animesinin r olması mangayı yükseltmez (Death Note mangası 13+). Shounen, Seinen gibi hedef kitle bilgisi yaş belirlemez.
 - MangaDex yalnızca yükseltir, düşürmez: değerleri şiddeti göstermez. Eşleşme yalnızca AniList / MyAnimeList kimliğiyle yapılır, adla yapılmaz.
-- Hiçbir kaynak "meme ucu görünüyor" bilgisini vermez; Nudity yüzdesi en yakın işarettir. Yanlış çıkan seri DUZELT listesine yazılır."""
+- Hiçbir kaynak "meme ucu görünüyor" bilgisini vermez; bu işaretler en yakınıdır. Yanlış çıkan seri DUZELT listesine yazılır."""
 import json
 import os
 import sys
@@ -24,14 +26,18 @@ from datetime import datetime, timezone
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from haber_robot import KOK, TR, oku, siteden, yaz  # noqa: E402
+from haber_robot import KOK, TR, VERI, oku, siteden, yaz  # noqa: E402
 from takvim_robot import HIZLI, MAL, al, istek  # noqa: E402
 
 RAPOR = os.environ.get("ANIMELOG_RAPOR") or os.path.join(KOK, "rapor")
-DURUM, ONIZLE, METIN = (os.path.join(RAPOR, "yas-" + a) for a in ("durum.json", "onizleme.json", "rapor.md"))
+DURUM, METIN = (os.path.join(RAPOR, "yas-" + a) for a in ("durum.json", "rapor.md"))
+SITEYE = os.path.join(VERI, "yas-v1.json")
 MD = os.environ.get("ANIMELOG_MD_API") or "https://api.mangadex.org/manga"
 MD_SURE = int(os.environ.get("ANIMELOG_SURE") or 80) * 60   # MangaDex'e ayrılan en uzun süre; kalan seri sonraki tura kalır
-SINIR = 60                                                  # AniList etiket yüzdesi: bu ve üstü "güçlü" sayılır
+SINIR, KAN = 60, 70                                         # AniList etiket yüzdesi: çıplaklık ve kan için "güçlü" sınırı
+KURAL = 2                                                   # kural sürümü: kural ya da DUZELT değişince artırılır, fren o turda toplu değişikliğe izin verir
+BOS_GUN = 30                                                # kaynağın boş bıraktığı değerler bu kadar günde bir yeniden sorulur
+EN_COK_DEGISIM = 40                                         # aynı kuralla bir turda bundan çok eski etiket değişirse dosya yazılmaz
 DUZELT = {"anime": {}, "manga": {}}                         # elle düzeltme: {"kimlik": 0, 13, 17 ya da 18}
 AD = {0: "Genel", 13: "13+", 17: "17+", 18: "18+", None: "etiket yok"}
 MAL_YAS = {"g": 0, "pg": 0, "pg_13": 13, "r": 17, "r+": 17, "rx": 18}
@@ -181,7 +187,7 @@ def anime_yas(r, seri, st):
         n, a = f"MAL {d}", st["aa"].get(str(i)) or [0] * 6
         if a[3] and y >= 17:
             y, n = 18, n + ", AniList yetişkin"
-        elif y == 17 and a[0] >= SINIR:
+        elif d == "r+" and a[0] >= SINIR:
             y, n = 18, n + f", çıplaklık %{a[0]}"
         if en is None or y > en:
             en, neden = y, n
@@ -197,9 +203,11 @@ def manga_yas(r, st):
     d = st["md"].get(k) or ""
     if yet or mt or d == "pornographic":
         return 18, "AniList yetişkin" if yet else "MAL Hentai/Erotica" if mt else "MangaDex pornographic"
+    if nu >= SINIR and (d == "erotica" or any(st["mal"].get(str(i)) in ("r+", "rx") for i in bag)):
+        return 18, f"çıplaklık %{nu}, " + ("MangaDex erotica" if d == "erotica" else "animesi MAL'da R+")
     if nu >= SINIR:
-        return 18, f"çıplaklık %{nu}" + (", MangaDex erotica" if d == "erotica" else "")
-    if go >= SINIR:
+        return 17, f"çıplaklık %{nu}, ikinci kaynak doğrulamıyor"
+    if go >= KAN:
         return 17, f"kan %{go}"
     if d == "erotica":
         return 17, f"MangaDex erotica, çıplaklık %{nu}"
@@ -211,11 +219,18 @@ def manga_yas(r, st):
     return 13, "yükselten işaret yok"
 
 
-def eski_yas(g):
-    """Sitedeki bugünkü tahmin (ageOf)."""
-    if "K" in g and ("h" in g or "2" in g):
-        return "18+"
-    return "16+" if set(g) & set("hKeHC") or ("2" in g and set(g) & set("tp")) else "7+" if "5" in g else "13+"
+def fren(yeni, eski, kural_ayni, A, M):
+    """Siteye giden dosya şüpheliyse nedenini döndürür; o zaman eski dosya kalır."""
+    for k, en_az in (("a", len(A) * 0.95), ("m", len(M) * 0.95)):
+        if len(yeni[k]) < max(1000, en_az):
+            return f"etiketli seri sayısı az: {k} {len(yeni[k])}"
+        if any(v not in (0, 13, 17, 18) for v in yeni[k].values()):
+            return "geçersiz etiket"
+        e = (eski or {}).get(k) or {}
+        fark = sum(k2 in yeni[k] and yeni[k][k2] != v for k2, v in e.items())
+        if kural_ayni and fark > EN_COK_DEGISIM:
+            return f"{fark} eski etiket birden değişiyor"
+    return ""
 
 
 # ---------- rapor ----------
@@ -223,36 +238,30 @@ SAY = lambda v: f"{v:,}".replace(",", ".")
 KIS = lambda s, n=60: (s if len(s) <= n else s[:n - 1] + "…").replace("|", "/")
 
 
-def rapor(simdi, A, M, ya, ym, st, sorun):
+def rapor(simdi, A, M, ya, ym, st, eski, sorun):
     ada, adm = {r[0]: r[2] or r[1] for r in A}, {r["id"]: r["ad"] for r in M}
-    ea = {r[0]: eski_yas(r[12] if len(r) > 12 else "") for r in A}
     sa, sm = Counter(v[0] for v in ya.values()), Counter(v[0] for v in ym.values())
-    m = ["# Yaş derecelendirmesi: deneme raporu", "", f"**{simdi.astimezone(TR):%d.%m.%Y %H:%M}** · Siteye hiçbir şey gitmedi.", ""]
-    m += ["> ⚠️ TARAMA EKSİK: " + "; ".join(sorun) + ". Görevi yeniden çalıştırınca kaldığı yerden sürer.", ""] if sorun else []
+    m = ["# Yaş derecelendirmesi", "", f"**{simdi.astimezone(TR):%d.%m.%Y %H:%M}** · " + ("Siteye giden dosya değişmedi." if sorun else "Siteye gitti."), ""]
+    m += ["> ⚠️ " + "; ".join(sorun) + ". Sitede eldeki son etiketler duruyor; görev yeniden çalışınca kaldığı yerden sürer.", ""] if sorun else []
     m += ["| | Anime | Manga |", "|---|---|---|"] + [f"| {AD[k]} | {SAY(sa[k])} | {SAY(sm[k])} |" for k in (0, 13, 17, 18, None)]
     dex = Counter(st["md"].get(str(r["id"]), "sorulmadı") or "bulunamadı" for r in M)
     m += ["", "MangaDex: " + ", ".join(f"{k} {SAY(v)}" for k, v in dex.most_common()), ""]
 
-    def tablo(bas, L, ad, y, n=60, eski=None, not_=""):
-        s = [f"## {bas} ({SAY(len(L))})", ""] + ([not_, ""] if not_ else [])
+    def tablo(bas, L, ad, y, n=60, onceki=None):
+        s = [f"## {bas} ({SAY(len(L))})", ""]
         if not L:
             return s + ["Yok.", ""]
-        s += ["| Seri | " + ("Bugün | " if eski else "") + "Yeni | Dayanak |", "|---|" + ("---|" if eski else "") + "---|---|"]
-        s += [f"| {KIS(ad[i])} | " + (f"{eski[i]} | " if eski else "") + f"{AD[y[i][0]]} | {y[i][1]} |" for i in L[:n]]
+        s += ["| Seri | " + ("Önceki | " if onceki else "") + "Etiket | Dayanak |", "|---|" + ("---|" if onceki else "") + "---|---|"]
+        s += [f"| {KIS(ad[i])} | " + (f"{AD[onceki[str(i)]]} | " if onceki else "") + f"{AD[y[i][0]]} | {y[i][1]} |" for i in L[:n]]
         return s + ([f"\n…ve {SAY(len(L) - n)} seri daha."] if len(L) > n else []) + [""]
-    nud = lambda i, s: (st[s].get(str(i)) or [0, 0])
-    m += tablo("Anime: tanıdık seriler", [i for i in ORNEK_A if i in ya], ada, ya, 99, ea)
-    m += tablo("Manga: tanıdık seriler", [i for i in ORNEK_M if i in ym], adm, ym, 99)
-    m += tablo("Anime 18+", [i for i in ya if ya[i][0] == 18], ada, ya, 200, ea)
-    m += tablo("Manga 18+", [i for i in ym if ym[i][0] == 18], adm, ym, 200)
-    m += tablo("Anime: R ya da R+, çıplaklık %30-59 (17+ kaldı)", [i for i in ya if ya[i][0] == 17 and 30 <= nud(i, "aa")[0] < SINIR], ada, ya, 80, ea, "18+ olması gereken var mı?")
-    m += tablo("Anime: MAL 13+ ya da Genel diyor, AniList güçlü çıplaklık ya da kan diyor", [i for i in ya if ya[i][0] in (0, 13) and max(nud(i, "aa")[:2]) >= SINIR], ada, ya, 80, ea)
-    m += tablo("Manga: çıplaklık %30-59", [i for i in ym if 30 <= nud(i, "am")[0] < SINIR], adm, ym, 80)
-    m += tablo("Manga: MangaDex erotica, 17+ kaldı", [i for i in ym if ym[i][1].startswith("MangaDex erotica")], adm, ym, 80)
-    m += tablo("Manga: kan %40-59 (13+ kaldı)", [i for i in ym if ym[i][0] == 13 and 40 <= nud(i, "am")[1] < SINIR], adm, ym, 80)
-    m += tablo("Manga 17+ (en popüler)", [i for i in ym if ym[i][0] == 17], adm, ym, 60)
-    m += tablo("Manga Genel", [i for i in ym if ym[i][0] == 0], adm, ym, 80)
-    m += tablo("Anime: etiketsiz", [i for i in ya if ya[i][0] is None], ada, ya, 60, ea)
+    m += tablo("Anime: tanıdık seriler", [i for i in ORNEK_A if i in ya], ada, ya, 99) + tablo("Manga: tanıdık seriler", [i for i in ORNEK_M if i in ym], adm, ym, 99)
+    if eski:
+        for ad, k, y, adlar in (("Anime", "a", ya, ada), ("Manga", "m", ym, adm)):
+            e = eski.get(k) or {}
+            m += tablo(f"{ad}: yeni etiketlenen", [i for i in y if str(i) not in e and y[i][0] is not None], adlar, y, 80)
+            m += tablo(f"{ad}: etiketi değişen", [i for i in y if str(i) in e and e[str(i)] != y[i][0]], adlar, y, 80, e)
+    m += tablo("Anime 18+", [i for i in ya if ya[i][0] == 18], ada, ya, 250) + tablo("Manga 18+", [i for i in ym if ym[i][0] == 18], adm, ym, 250)
+    m += tablo("Anime: MAL'da değeri olmayan (etiketsiz)", [i for i in ya if ya[i][0] is None], ada, ya, 60)
     return "\n".join(m + ["Kaynaklar: MyAnimeList, AniList, MangaDex.", ""])
 
 
@@ -262,11 +271,23 @@ def tara():
     if not A or not M or not seri or not isinstance(seri.get("s"), dict):
         print("DUR: sitedeki katalog okunamadı; rapor değişmedi.")
         return 1
+    # indiricinin sonradan eklediği seriler (kapak/yeni.json) katalog dosyasında yoktur
+    var = {p[0] for r in A for p in (r[9] if len(r) > 9 and isinstance(r[9], list) else [])} | {r[0] for r in A}
+    for x in (siteden("kapak/yeni.json", dict, 1) or {}).get("seriler") or []:
+        if isinstance(x, dict) and isinstance(x.get("id"), int) and x["id"] not in var and x.get("durum") != "N":
+            A.append([x["id"], str(x.get("t") or ""), str(x.get("en") or "")])
+            var.add(x["id"])
     M.sort(key=lambda r: -(r.get("pop") or 0))
     st = oku(DURUM)
     st = st if isinstance(st, dict) and st.get("v") == 1 else {"v": 1}
     for k in ("mal", "aa", "am", "mm", "md"):
         st[k] = st[k] if isinstance(st.get(k), dict) else {}
+    gun = int(simdi.timestamp() // 86400)
+    if gun - int(st.get("bos_t") or 0) >= BOS_GUN:                # boş kalan değerler ayda bir yeniden sorulur
+        if st.get("bos_t"):
+            for k in ("mal", "aa", "am", "md"):
+                st[k] = {i: v for i, v in st[k].items() if v}
+        st["bos_t"] = gun
     kaydet = lambda: yaz(DURUM, st)
     ids = list(dict.fromkeys(i for r in A for i in zincir(r, seri)))
     print(f"{len(A)} anime ({len(ids)} ana hikâye kaydı), {len(M)} manga", flush=True)
@@ -280,12 +301,21 @@ def tara():
         md_oku(M, st["md"], kaydet)) if s]
     kaydet()
     ya, ym = {r[0]: anime_yas(r, seri, st) for r in A}, {r["id"]: manga_yas(r, st) for r in M}
-    yaz(ONIZLE, {"v": 1, "t": simdi.strftime("%Y-%m-%dT%H:%M:%SZ"), "tam": not sorun,
-                 "a": {str(k): v[0] for k, v in ya.items() if v[0] is not None}, "m": {str(k): v[0] for k, v in ym.items()}})
+    eski = oku(SITEYE)
+    eski = eski if isinstance(eski, dict) and isinstance(eski.get("a"), dict) and isinstance(eski.get("m"), dict) else None
+    yeni = {"v": 1, "t": simdi.strftime("%Y-%m-%dT%H:%M:%SZ"), "a": {str(k): v[0] for k, v in ya.items() if v[0] is not None}, "m": {str(k): v[0] for k, v in ym.items()}}
+    if not sorun:
+        neden = fren(yeni, eski, st.get("kural") == KURAL, A, M)
+        sorun = ["Güvenlik freni: " + neden] if neden else []
     os.makedirs(RAPOR, exist_ok=True)
     with open(METIN, "w", encoding="utf-8") as f:
-        f.write(rapor(simdi, A, M, ya, ym, st, sorun))
-    print("\n".join("  ! " + s for s in sorun) or "Tarama tamam.")
+        f.write(rapor(simdi, A, M, ya, ym, st, eski, sorun))
+    if not sorun:
+        if not eski or eski["a"] != yeni["a"] or eski["m"] != yeni["m"]:
+            yaz(SITEYE, yeni)
+        st["kural"] = KURAL
+        kaydet()
+    print("\n".join("  ! " + s for s in sorun) or f"Tamam: {len(yeni['a'])} anime, {len(yeni['m'])} manga etiketli.")
     return 3 if sorun else 0
 
 
