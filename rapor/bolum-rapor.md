@@ -1,6 +1,6 @@
 # Bölüm sayıları raporu
 
-**25 Ara 2026 16:28** · 4. tarama · **Siteye giden: 892 mangada yayınlanan bölüm, - mangada kesin toplam.**
+**25 Ara 2026 17:05** · 5. tarama · **Siteye giden: 891 mangada yayınlanan bölüm, - mangada kesin toplam.**
 
 ## Özet
 
@@ -153,15 +153,15 @@ Sayı, MangaUpdates’teki bölüm sayısıdır; en yeni bölüm birkaç sayı i
 | One Piece | Sürüyor | Sürüyor · 1.202+ bölüm | MangaUpdates |
 | One-Punch Man | Sürüyor | Sürüyor · 244+ bölüm | MangaUpdates |
 | SPY x FAMILY | Sürüyor | Sürüyor · 146+ bölüm | MangaUpdates |
-| Hunter x Hunter | Sürüyor | Sürüyor · 420+ bölüm | MangaUpdates |
+| Hunter x Hunter | Sürüyor | Ara verdi · 420+ bölüm | MangaUpdates |
 | Blue Lock | Sürüyor | Sürüyor · 272+ bölüm | MangaUpdates |
 | Dandadan | Sürüyor | Sürüyor · 256+ bölüm | MangaUpdates |
-| Tower of God | Sürüyor | Sürüyor · 652+ bölüm | MangaUpdates |
+| Tower of God | Sürüyor | Ara verdi · 652+ bölüm | MangaUpdates |
 | Kingdom | Sürüyor | Sürüyor · 832+ bölüm | MangaUpdates |
 | Made in Abyss | Sürüyor | Sürüyor · 74+ bölüm | MangaUpdates |
 | Omniscient Reader | Sürüyor | Sürüyor · 321+ bölüm | MangaUpdates |
-| Frieren: Beyond Journey’s End | Ara verdi | Sürüyor · 147+ bölüm | MangaUpdates |
-| Nana | Ara verdi | Sürüyor · 84+ bölüm | MangaUpdates |
+| Frieren: Beyond Journey’s End | Ara verdi | Ara verdi · 147+ bölüm | MangaUpdates |
+| Nana | Ara verdi | Ara verdi · 84+ bölüm | MangaUpdates |
 | D.Gray-man | Sürüyor | Sürüyor · 259+ bölüm | MangaUpdates |
 | Black Butler | Sürüyor | Sürüyor · 190+ bölüm | MangaUpdates |
 | Blue Exorcist | Sürüyor | Sürüyor · 172+ bölüm | MangaUpdates |
@@ -176,8 +176,8 @@ Sayı, MangaUpdates’teki bölüm sayısıdır; en yeni bölüm birkaç sayı i
 | The Rising of the Shield Hero | Sürüyor | Sürüyor · 131+ bölüm | MangaUpdates |
 | Real | Sürüyor | Sürüyor · 106+ bölüm | MangaUpdates |
 | Gachiakuta | Sürüyor | Sürüyor · 86+ bölüm | MangaUpdates |
-| Bungo Stray Dogs | Sürüyor | Sürüyor · 128+ bölüm | MangaUpdates |
-| Hajime no Ippo: Fighting Spirit! | Sürüyor | Sürüyor · 1.515+ bölüm | MangaUpdates |
+| Bungo Stray Dogs | Sürüyor | Ara verdi · 128+ bölüm | MangaUpdates |
+| Hajime no Ippo: Fighting Spirit! | Sürüyor | Ara verdi · 1.515+ bölüm | MangaUpdates |
 | Mieruko-chan | Sürüyor | Sürüyor · 74+ bölüm | MangaUpdates |
 | The Ancient Magus' Bride | Sürüyor | Sürüyor · 106+ bölüm | MangaUpdates |
 | The Apothecary Diaries | Sürüyor | Sürüyor · 94+ bölüm | MangaUpdates |
@@ -187,7 +187,7 @@ Sayı, MangaUpdates’teki bölüm sayısıdır; en yeni bölüm birkaç sayı i
 | Chained Soldier | Sürüyor | Sürüyor · 189+ bölüm | MangaUpdates |
 | The Eminence in Shadow | Sürüyor | Sürüyor · 85+ bölüm | MangaUpdates |
 | Monthly Girls' Nozaki-kun | Sürüyor | Sürüyor · 153+ bölüm | MangaUpdates |
-| Dragon Ball Super | Ara verdi | Sürüyor · 104+ bölüm | MangaUpdates |
+| Dragon Ball Super | Ara verdi | Ara verdi · 104+ bölüm | MangaUpdates |
 | A Bride's Story | Sürüyor | Sürüyor · 113+ bölüm | MangaUpdates |
 | March Comes in Like a Lion | Sürüyor | Sürüyor · 226+ bölüm | MangaUpdates |
 | Monster Musume | Sürüyor | Sürüyor · 95+ bölüm | MangaUpdates |
@@ -200,7 +200,7 @@ Sayı, MangaUpdates’teki bölüm sayısıdır; en yeni bölüm birkaç sayı i
 | Snow White with the Red Hair | Sürüyor | Sürüyor · 145+ bölüm | MangaUpdates |
 | More Than a Married Couple, but Not Lovers. | Sürüyor | Sürüyor · 81+ bölüm | MangaUpdates |
 | The 100 Girlfriends Who Really, Really, Really, Really, Rea… | Sürüyor | Sürüyor · 263+ bölüm | MangaUpdates |
-| My Love Story with Yamada-kun at Lv999 | Sürüyor | Sürüyor · 99+ bölüm | MangaUpdates |
+| My Love Story with Yamada-kun at Lv999 | Sürüyor | Ara verdi · 99+ bölüm | MangaUpdates |
 | SSS-Class Revival Hunter | Sürüyor | Sürüyor · 164+ bölüm | MangaUpdates |
 | The Guy She Was Interested In Wasn't a Guy at All | Sürüyor | Sürüyor · 124+ bölüm | MangaUpdates |
 | So I'm a Spider, So What? | Sürüyor | Sürüyor · 81+ bölüm | MangaUpdates |
