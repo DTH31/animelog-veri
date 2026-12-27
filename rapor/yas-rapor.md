@@ -1,6 +1,6 @@
 # Yaş derecelendirmesi
 
-**26.12.2026 01:05** · Siteye gitti.
+**27.12.2026 06:30** · Siteye gitti.
 
 | | Anime | Manga |
 |---|---|---|
@@ -44,6 +44,22 @@ MangaDex: safe 2.332, suggestive 706, bulunamadı 350, erotica 142, pornographic
 | Welcome Back, Alice | 18+ | AniList yetişkin |
 | Yotsuba&! | 13+ | yükselten işaret yok |
 | One Piece | 13+ | yükselten işaret yok |
+
+## Anime: yeni etiketlenen (0)
+
+Yok.
+
+## Anime: etiketi değişen (0)
+
+Yok.
+
+## Manga: yeni etiketlenen (0)
+
+Yok.
+
+## Manga: etiketi değişen (0)
+
+Yok.
 
 ## Anime 18+ (141)
 
