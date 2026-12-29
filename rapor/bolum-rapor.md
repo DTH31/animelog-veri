@@ -1,6 +1,6 @@
 # Bölüm sayıları raporu
 
-**25 Ara 2026 17:05** · 5. tarama · **Siteye giden: 891 mangada yayınlanan bölüm, - mangada kesin toplam.**
+**29 Ara 2026 06:10** · 6. tarama · **Siteye giden: 891 mangada yayınlanan bölüm, - mangada kesin toplam.**
 
 ## Özet
 
@@ -10,12 +10,12 @@
 | MangaUpdates’te kesin eşleşen | 1.000 |
 | Eşleşmeyen | 11 |
 | Sırası gelmeyen (sonraki tarama) | - |
-| **Yayınlanan son bölümü bulunan** | **892** |
-| Önceki taramadan beri yeni bölümü çıkan | - |
+| **Yayınlanan son bölümü bulunan** | **891** |
+| Önceki taramadan beri yeni bölümü çıkan | 119 |
 | Bittiği iki taramada doğrulanan | - |
 | Bitmiş görünen, ikinci taramayı bekleyen | - |
-| Tek kaynağın “bitti” dediği | 27 |
-| Sayısı şüpheli (gösterilmeyecek) | 94 |
+| Tek kaynağın “bitti” dediği | 30 |
+| Sayısı şüpheli (gösterilmeyecek) | 95 |
 | Elle bakılacak | 7 |
 
 ## Bitti: yazılmaya hazır
@@ -48,7 +48,7 @@ MangaUpdates bu serilerde genel bölüm sayısını yazmıyor, elindeki son çev
 |---|---|---|---|
 | Vagabond | Ara verdi | Sürüyor, sayı gösterilmeyecek | 37 cilde göre az: son bölüm 2 |
 | Grand Blue Dreaming | Sürüyor | Sürüyor, sayı gösterilmeyecek | 27 cilde göre az: son bölüm 84 |
-| Yotsuba&! | Sürüyor | Sürüyor, sayı gösterilmeyecek | 16 cilde göre az: son bölüm 12 |
+| Yotsuba&! | Sürüyor | Sürüyor, sayı gösterilmeyecek | 16 cilde göre az: son bölüm 13 |
 | That Time I Got Reincarnated as a Slime | Sürüyor | Sürüyor, sayı gösterilmeyecek | 33 cilde göre az: son bölüm 106 |
 | Blue Period | Sürüyor | Sürüyor, sayı gösterilmeyecek | 19 cilde göre az: son bölüm 64 |
 | Smoking Behind the Supermarket with You | Sürüyor | Sürüyor, sayı gösterilmeyecek | 9 cilde göre az: son bölüm 31 |
@@ -57,6 +57,7 @@ MangaUpdates bu serilerde genel bölüm sayısını yazmıyor, elindeki son çev
 | Medaka Kuroiwa is Impervious to My Charms | Sürüyor | Sürüyor, sayı gösterilmeyecek | 24 cilde göre az: son bölüm 88 |
 | Moriarty the Patriot | Sürüyor | Sürüyor, sayı gösterilmeyecek | 23 cilde göre az: son bölüm 90 |
 | Freezing | Sürüyor | Sürüyor, sayı gösterilmeyecek | 33 cilde göre az: son bölüm 42 |
+| Kenja no Mago | Sürüyor | Sürüyor, sayı gösterilmeyecek | 29 cilde göre az: son bölüm 96 |
 | How NOT to Summon a Demon Lord | Sürüyor | Sürüyor, sayı gösterilmeyecek | 30 cilde göre az: son bölüm 115 |
 | The Saga of Tanya the Evil | Sürüyor | Sürüyor, sayı gösterilmeyecek | 35 cilde göre az: son bölüm 119 |
 | Kemono Jihen | Sürüyor, 117 bölüm | Sürüyor, sayı gösterilmeyecek | 25 cilde göre az: son bölüm 71 |
@@ -87,14 +88,14 @@ MangaUpdates bu serilerde genel bölüm sayısını yazmıyor, elindeki son çev
 | Heaven Official's Blessing | Sürüyor | Sürüyor, sayı gösterilmeyecek | 7 yıllık seriye göre az: son bölüm 12 |
 | Choking on Love | Sürüyor | Sürüyor, sayı gösterilmeyecek | 6 cilde göre az: son bölüm 20 |
 | Asadora! | Sürüyor | Sürüyor, sayı gösterilmeyecek | 10 cilde göre az: son bölüm 28 |
-| Operation: True Love | Sürüyor | Sürüyor, sayı gösterilmeyecek | sezonlu numara: son bölüm 146 |
+| Operation: True Love | Sürüyor | Sürüyor, sayı gösterilmeyecek | sezonlu numara: son bölüm 147 |
 | A Dating Sim of Life or Death | Sürüyor | Sürüyor, sayı gösterilmeyecek | 23 cilde göre az: son bölüm 80 |
 | Versus | Sürüyor | Sürüyor, sayı gösterilmeyecek | 7 cilde göre az: son bölüm 11 |
 | Lucky☆Star | Sürüyor | Sürüyor, sayı gösterilmeyecek | 10 cilde göre az: son bölüm 3 |
 | Love, That's an Understatement | Sürüyor | Sürüyor, sayı gösterilmeyecek | 10 cilde göre az: son bölüm 16 |
 | ST✰R: Strike it Rich | Sürüyor | Sürüyor, sayı gösterilmeyecek | 7 cilde göre az: son bölüm 1 |
 | Drifting Dragons | Sürüyor | Sürüyor, sayı gösterilmeyecek | 23 cilde göre az: son bölüm 34 |
-| Yakuza Reincarnation | Sürüyor | Sürüyor, sayı gösterilmeyecek | 21 cilde göre az: son bölüm 79 |
+| Yakuza Reincarnation | Sürüyor | Sürüyor, sayı gösterilmeyecek | 22 cilde göre az: son bölüm 80 |
 | The Seven Deadly Sins: Four Knights of the Apocalypse | Sürüyor | Sürüyor, sayı gösterilmeyecek | sezonlu numara: son bölüm 103 |
 | The Kurosagi Corpse Delivery Service | Sürüyor | Sürüyor, sayı gösterilmeyecek | 31 cilde göre az: son bölüm 5 |
 | Bastard!! Heavy Metal, Dark Fantasy | Ara verdi | Sürüyor, sayı gösterilmeyecek | 27 cilde göre az: son bölüm 100 |
@@ -105,9 +106,8 @@ MangaUpdates bu serilerde genel bölüm sayısını yazmıyor, elindeki son çev
 | Triage X | Sürüyor | Sürüyor, sayı gösterilmeyecek | 31 cilde göre az: son bölüm 20 |
 | Fall in Love, You False Angels | Sürüyor | Sürüyor, sayı gösterilmeyecek | 7 cilde göre az: son bölüm 3 |
 | A Girl & Her Guard Dog | Sürüyor | Sürüyor, sayı gösterilmeyecek | 9 cilde göre az: son bölüm 22 |
-| My Tiny Senpai | Sürüyor | Sürüyor, sayı gösterilmeyecek | 11 cilde göre az: son bölüm 35 |
 
-…ve 34 seri daha.
+…ve 35 seri daha.
 
 ## Tek kaynak “bitti” diyor
 
@@ -119,8 +119,11 @@ MangaUpdates bu serilerde genel bölüm sayısını yazmıyor, elindeki son çev
 | Overgeared | Sürüyor | Sürüyor | yalnızca MangaUpdates “bitti” diyor; 9 yıllık seriye göre az: 24 bölüm |
 | The Remarried Empress | Sürüyor | Sürüyor · 247+ bölüm | yalnızca MangaUpdates “bitti” diyor |
 | Sewayaki Kitsune no Senko-san | Sürüyor | Sürüyor · 93+ bölüm | yalnızca MangaUpdates “bitti” diyor |
+| I Shall Master this Family! | Sürüyor | Sürüyor · 246+ bölüm | yalnızca MangaUpdates “bitti” diyor |
 | The Heroic Legend of Arslan | Sürüyor | Sürüyor | yalnızca MangaUpdates “bitti” diyor; 13 cilde göre az: son bölüm 1 |
 | Classroom of the Elite | Ara verdi | Sürüyor · 63+ bölüm | yalnızca MangaUpdates “bitti” diyor |
+| Arakure Ojousama wa Monmon Shiteiru | Sürüyor | Sürüyor · 67+ bölüm | yalnızca AniList “bitti” diyor |
+| Study Group | Sürüyor | Sürüyor · 352+ bölüm | yalnızca MangaUpdates “bitti” diyor |
 | Adachi and Shimamura | Sürüyor | Sürüyor · 18+ bölüm | yalnızca MangaUpdates “bitti” diyor |
 | New Normal | Sürüyor | Sürüyor · 72+ bölüm | yalnızca MangaUpdates “bitti” diyor |
 | The Devil Never Cries | Sürüyor | Sürüyor · 151+ bölüm | yalnızca MangaUpdates “bitti” diyor |
@@ -136,7 +139,7 @@ MangaUpdates bu serilerde genel bölüm sayısını yazmıyor, elindeki son çev
 | Lost In Reverie | Sürüyor | Sürüyor · 123+ bölüm | yalnızca MangaUpdates “bitti” diyor |
 | Emperor Is Back | Sürüyor | Sürüyor · 135+ bölüm | yalnızca MangaUpdates “bitti” diyor |
 | Great Mage of Light | Sürüyor | Sürüyor · 218+ bölüm | yalnızca MangaUpdates “bitti” diyor |
-| Cheating Men Must Die | Sürüyor | Sürüyor | yalnızca MangaUpdates “bitti” diyor; sezonlu numara: son bölüm 521 |
+| Cheating Men Must Die | Sürüyor | Sürüyor | yalnızca MangaUpdates “bitti” diyor; sezonlu numara: son bölüm 522 |
 | The Martial Emperor's Life After Seclusion | Sürüyor | Sürüyor · 315+ bölüm | yalnızca MangaUpdates “bitti” diyor |
 | Ode to Humanity: Earthlings, Rise! | Sürüyor | Sürüyor · 342+ bölüm | yalnızca MangaUpdates “bitti” diyor |
 | From Beast-Tamer to Beast-Girl Conqueror | Sürüyor | Sürüyor · 188+ bölüm | yalnızca MangaUpdates “bitti” diyor |
@@ -155,7 +158,7 @@ Sayı, MangaUpdates’teki bölüm sayısıdır; en yeni bölüm birkaç sayı i
 | SPY x FAMILY | Sürüyor | Sürüyor · 146+ bölüm | MangaUpdates |
 | Hunter x Hunter | Sürüyor | Ara verdi · 420+ bölüm | MangaUpdates |
 | Blue Lock | Sürüyor | Sürüyor · 272+ bölüm | MangaUpdates |
-| Dandadan | Sürüyor | Sürüyor · 256+ bölüm | MangaUpdates |
+| Dandadan | Sürüyor | Sürüyor · 257+ bölüm | MangaUpdates |
 | Tower of God | Sürüyor | Ara verdi · 652+ bölüm | MangaUpdates |
 | Kingdom | Sürüyor | Sürüyor · 832+ bölüm | MangaUpdates |
 | Made in Abyss | Sürüyor | Sürüyor · 74+ bölüm | MangaUpdates |
@@ -179,13 +182,13 @@ Sayı, MangaUpdates’teki bölüm sayısıdır; en yeni bölüm birkaç sayı i
 | Bungo Stray Dogs | Sürüyor | Ara verdi · 128+ bölüm | MangaUpdates |
 | Hajime no Ippo: Fighting Spirit! | Sürüyor | Ara verdi · 1.515+ bölüm | MangaUpdates |
 | Mieruko-chan | Sürüyor | Sürüyor · 74+ bölüm | MangaUpdates |
-| The Ancient Magus' Bride | Sürüyor | Sürüyor · 106+ bölüm | MangaUpdates |
+| The Ancient Magus' Bride | Sürüyor | Sürüyor · 108+ bölüm | MangaUpdates |
 | The Apothecary Diaries | Sürüyor | Sürüyor · 94+ bölüm | MangaUpdates |
 | Skip Beat! | Sürüyor | Sürüyor · 338+ bölüm | MangaUpdates |
 | Fly Me to the Moon | Sürüyor | Sürüyor · 370+ bölüm | MangaUpdates |
 | Goblin Slayer | Sürüyor | Sürüyor · 114+ bölüm | MangaUpdates |
-| Chained Soldier | Sürüyor | Sürüyor · 189+ bölüm | MangaUpdates |
-| The Eminence in Shadow | Sürüyor | Sürüyor · 85+ bölüm | MangaUpdates |
+| Chained Soldier | Sürüyor | Sürüyor · 190+ bölüm | MangaUpdates |
+| The Eminence in Shadow | Sürüyor | Sürüyor · 87+ bölüm | MangaUpdates |
 | Monthly Girls' Nozaki-kun | Sürüyor | Sürüyor · 153+ bölüm | MangaUpdates |
 | Dragon Ball Super | Ara verdi | Ara verdi · 104+ bölüm | MangaUpdates |
 | A Bride's Story | Sürüyor | Sürüyor · 113+ bölüm | MangaUpdates |
@@ -210,22 +213,22 @@ Sayı, MangaUpdates’teki bölüm sayısıdır; en yeni bölüm birkaç sayı i
 | No Matter How I Look at It, It's You Guys' Fault I'm Not Po… | Sürüyor | Sürüyor · 244+ bölüm | MangaUpdates |
 | Re:Monster | Sürüyor | Sürüyor · 127+ bölüm | MangaUpdates |
 
-…ve 832 seri daha.
+…ve 831 seri daha.
 
 ## Anime
 
 | Seri | Durum | Yayınlanan | Toplam | Not |
 |---|---|---|---|---|
 | Yasei no Last Boss ga Arawareta! 2nd Season | Toplam belli | 12 | 12 | AniList 12, MyAnimeList 12 |
-| Psyren | Toplam belli | 9 | 10 | AniList 10, MyAnimeList 10 |
-| Shuiro no Kamen | Toplam belli | 11 | 12 | AniList 12, MyAnimeList 12 |
+| Psyren | Toplam belli | 10 | 10 | AniList 10, MyAnimeList 10 |
+| Shuiro no Kamen | Toplam belli | 12 | 12 | AniList 12, MyAnimeList 12 |
 | Kizu darake Seijo yori Houfuku wo Komete Season 2 | Toplam belli | 12 | 12 | AniList 12, MyAnimeList 12 |
-| Ghost Meets Gal! | Toplam belli | 13 | 14 | AniList 14, MyAnimeList 14 |
+| Ghost Meets Gal! | Toplam belli | 14 | 14 | AniList 14, MyAnimeList 14 |
 | One Piece | Sürüyor | 1.180 | - | sitede 1180 |
-| Dragon Ball Super: Beerus | Sürüyor | 11 | - |  |
-| Meitantei Conan | Sürüyor | 1.224 | - | sitede 1224 |
-| Crayon Shin-chan | Sürüyor | 1.366 | - |  |
-| Holo no Graffiti | Sürüyor | 397 | - |  |
+| Dragon Ball Super: Beerus | Sürüyor | 12 | - |  |
+| Meitantei Conan | Sürüyor | 1.225 | - | sitede 1224 |
+| Crayon Shin-chan | Sürüyor | 1.367 | - |  |
+| Holo no Graffiti | Sürüyor | 398 | - |  |
 | Magic Knight Rayearth (2026) | Sürüyor | 10 | - |  |
 | Kanata kara | Sürüyor | 12 | - |  |
 | Sekai Saikou no Ansatsusha, Isekai Kizoku ni Tensei suru Se… | Bekliyor | - | - | toplamı yalnızca MyAnimeList veriyor (12) |
