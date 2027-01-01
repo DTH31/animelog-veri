@@ -1,6 +1,6 @@
 # Bölüm sayıları raporu
 
-**29 Ara 2026 20:58** · 7. tarama · **Siteye giden: 909 mangada yayınlanan bölüm, - mangada kesin toplam.**
+**1 Oca 2027 05:20** · 8. tarama · **Siteye giden: 896 mangada yayınlanan bölüm, 15 mangada kesin toplam.**
 
 ## Özet
 
@@ -9,22 +9,18 @@
 | Takip edilen manga | 1.011 |
 | MangaUpdates’te kesin eşleşen | 1.001 |
 | Bunlardan yazarı ve yılı da tutan | 788 |
-| Bu taramada düzeltilen yanlış eşleşme | 5 |
+| Bu taramada düzeltilen yanlış eşleşme | - |
 | Eşleşmeyen | 10 |
 | Sırası gelmeyen (sonraki tarama) | - |
-| **Yayınlanan son bölümü bulunan** | **896** |
-| Önceki taramadan beri yeni bölümü çıkan | 38 |
-| Bittiği iki taramada doğrulanan | - |
-| Bitmiş görünen, ikinci taramayı bekleyen | 15 |
-| Tek kaynağın “bitti” dediği, şartı henüz tutmayan | 26 |
+| **Yayınlanan son bölümü bulunan** | **895** |
+| Önceki taramadan beri yeni bölümü çıkan | 67 |
+| Bittiği iki taramada doğrulanan | 15 |
+| Bitmiş görünen, ikinci taramayı bekleyen | 1 |
+| Tek kaynağın “bitti” dediği, şartı henüz tutmayan | 27 |
 | Sayısı şüpheli (gösterilmeyecek) | 82 |
 | Elle bakılacak | 8 |
 
 ## Bitti: yazılmaya hazır
-
-Henüz yok. Bir serinin bitti sayılması için iki tarama gerekiyor.
-
-## Bitmiş görünüyor, ikinci taramayı bekliyor
 
 | Seri | Katalogda | Robotun bulduğu | Dayanak |
 |---|---|---|---|
@@ -44,6 +40,12 @@ Henüz yok. Bir serinin bitti sayılması için iki tarama gerekiyor.
 | Lost In Reverie | Sürüyor | Bitti, 123 bölüm | MangaUpdates 123 |
 | A Record of a Mortal's Journey to Immortality | Sürüyor | Yarım kaldı, 411 bölüm | MangaUpdates 411 |
 
+## Bitmiş görünüyor, ikinci taramayı bekliyor
+
+| Seri | Katalogda | Robotun bulduğu | Dayanak |
+|---|---|---|---|
+| Study Group | Sürüyor | Bitti, toplam belli değil | AniList 353, MangaUpdates 343 (toplam doğrulanamadı) |
+
 ## Elle bakılacak
 
 Kaynaklar çelişiyor ya da sayı güvenilir değil. Sitedeki değer olduğu gibi kalır.
@@ -51,7 +53,7 @@ Kaynaklar çelişiyor ya da sayı güvenilir değil. Sitedeki değer olduğu gib
 | Seri | Katalogda | Robotun bulduğu | Dayanak |
 |---|---|---|---|
 | Hetalia Axis Powers | Bitti | Karar verilmedi | bitmiş, toplam doğrulanamadı: hiçbir kaynak sayı vermiyor |
-| Dragon In My Body | Sürüyor | Karar verilmedi · 485+ bölüm | yayınlanan sayı birden sıçradı (485 → 630); sonraki taramada doğrulanacak |
+| Saving 80,000 Gold in Another World for my Retirement | Sürüyor | Karar verilmedi · 103+ bölüm | yayınlanan sayı birden sıçradı (103 → 137); sonraki taramada doğrulanacak |
 | The Ravishing of the Crown Prince | Bitti | Karar verilmedi | bitmiş, toplam doğrulanamadı: MangaUpdates 4 |
 | Bi Hai Jingling | Bitti | Karar verilmedi | bitmiş, toplam doğrulanamadı: MangaUpdates 34 |
 | Wuye Wangzi | Bitti | Karar verilmedi | bitmiş, toplam doğrulanamadı: MangaUpdates 16 |
@@ -79,8 +81,8 @@ MangaUpdates bu serilerde genel bölüm sayısını yazmıyor, elindeki son çev
 | How NOT to Summon a Demon Lord | Sürüyor | Sürüyor, sayı gösterilmeyecek | 30 cilde göre az: son bölüm 115 |
 | The Saga of Tanya the Evil | Sürüyor | Sürüyor, sayı gösterilmeyecek | 35 cilde göre az: son bölüm 119 |
 | Kemono Jihen | Sürüyor, 117 bölüm | Sürüyor, sayı gösterilmeyecek | 25 cilde göre az: son bölüm 71 |
-| Chang Ge Xing | Sürüyor | Sürüyor, sayı gösterilmeyecek | 15 yıllık seriye göre az: son bölüm 62 |
-| Witch Hunter | Sürüyor | Sürüyor, sayı gösterilmeyecek | 20 yıllık seriye göre az: son bölüm 251 |
+| Chang Ge Xing | Sürüyor | Sürüyor, sayı gösterilmeyecek | 16 yıllık seriye göre az: son bölüm 62 |
+| Witch Hunter | Sürüyor | Sürüyor, sayı gösterilmeyecek | 21 yıllık seriye göre az: son bölüm 251 |
 | Tower Dungeon | Sürüyor | Sürüyor, sayı gösterilmeyecek | 7 cilde göre az: son bölüm 14 |
 | My Next Life as a Villainess: All Routes Lead to Doom! | Sürüyor | Sürüyor, sayı gösterilmeyecek | 13 cilde göre az: son bölüm 1 |
 | Saint Young Men | Sürüyor | Sürüyor, sayı gösterilmeyecek | 22 cilde göre az: son bölüm 52 |
@@ -138,16 +140,17 @@ MangaUpdates tek başına ancak şu şartlarla yeter: yazar ve yıl tutmalı, so
 | Sewayaki Kitsune no Senko-san | Sürüyor | Sürüyor · 93+ bölüm | yalnızca MangaUpdates “bitti” diyor; toplam bölüm yazmıyor |
 | I Shall Master this Family! | Sürüyor | Sürüyor · 246+ bölüm | yalnızca MangaUpdates “bitti” diyor; son bölüm 30 günden yeni |
 | Classroom of the Elite | Ara verdi | Sürüyor · 63+ bölüm | yalnızca MangaUpdates “bitti” diyor; toplam bölüm yazmıyor |
-| Study Group | Sürüyor | Sürüyor · 352+ bölüm | yalnızca MangaUpdates “bitti” diyor; çeviri 34. bölümde, toplam 343 |
 | New Normal | Sürüyor | Sürüyor · 72+ bölüm | yalnızca MangaUpdates “bitti” diyor; toplam bölüm yazmıyor |
 | Meow Love! | Ara verdi | Sürüyor · 34+ bölüm | yalnızca MangaUpdates “yarım kaldı” diyor; toplam bölüm yazmıyor |
 | The Poisonous Healer | Ara verdi | Sürüyor · 50+ bölüm | yalnızca MangaUpdates “yarım kaldı” diyor; eşleşme yazar ve yılla doğrulanamadı |
-| Above All Gods | Sürüyor | Sürüyor · 403+ bölüm | yalnızca MangaUpdates “yarım kaldı” diyor; eşleşme yazar ve yılla doğrulanamadı |
+| There Are No Bad Warriors in This World | Sürüyor | Sürüyor · 97+ bölüm | yalnızca AniList “bitti” diyor |
+| Above All Gods | Sürüyor | Sürüyor · 529+ bölüm | yalnızca MangaUpdates “yarım kaldı” diyor; eşleşme yazar ve yılla doğrulanamadı |
 | Strongest Abandoned Son | Sürüyor | Sürüyor · 180+ bölüm | yalnızca MangaUpdates “yarım kaldı” diyor; eşleşme yazar ve yılla doğrulanamadı |
 | Book of Yaoguai | Sürüyor | Sürüyor · 550+ bölüm | yalnızca MangaUpdates “bitti” diyor; çeviri 496. bölümde, toplam 550 |
 | Pi Chai Shi Nian, Nüxian Gui Di Qiu Wo Shou Ta Wei Tu | Sürüyor | Sürüyor · 112+ bölüm | yalnızca MangaUpdates “yarım kaldı” diyor; eşleşme yazar ve yılla doğrulanamadı |
 | The King's Avatar | Sürüyor | Sürüyor · 197+ bölüm | yalnızca MangaUpdates “yarım kaldı” diyor; eşleşme yazar ve yılla doğrulanamadı |
-| Rise of the Mountain Chief | Sürüyor | Sürüyor · 605+ bölüm | yalnızca MangaUpdates “bitti” diyor; eşleşme yazar ve yılla doğrulanamadı |
+| Rise of the Mountain Chief | Sürüyor | Sürüyor · 1.224+ bölüm | yalnızca MangaUpdates “bitti” diyor; eşleşme yazar ve yılla doğrulanamadı |
+| Contracting Myself | Sürüyor | Sürüyor · 138+ bölüm | yalnızca MangaUpdates “bitti” diyor; eşleşme yazar ve yılla doğrulanamadı |
 | Master of Legendary Realms | Sürüyor | Sürüyor · 550+ bölüm | yalnızca MangaUpdates “bitti” diyor; çeviri 427. bölümde, toplam 550 |
 | Honkai Impact 3rd | Sürüyor | Sürüyor · 120+ bölüm | yalnızca MangaUpdates “bitti” diyor; eşleşme yazar ve yılla doğrulanamadı |
 | AISHA | Sürüyor | Sürüyor · 75+ bölüm | yalnızca MangaUpdates “yarım kaldı” diyor; eşleşme yazar ve yılla doğrulanamadı |
@@ -163,13 +166,7 @@ MangaUpdates tek başına ancak şu şartlarla yeter: yazar ve yıl tutmalı, so
 
 ## Yanlış eşleşmesi düzeltilen seriler
 
-| Seri | Katalogda | Robotun bulduğu | Dayanak |
-|---|---|---|---|
-| Overgeared | Sürüyor | Sürüyor · 353+ bölüm | MangaUpdates |
-| The Heroic Legend of Arslan | Sürüyor | Sürüyor · 115+ bölüm | MangaUpdates |
-| Heaven Official's Blessing | Sürüyor | Ara verdi · 101+ bölüm | MangaUpdates |
-| Adachi and Shimamura | Sürüyor | Sürüyor · 59+ bölüm | MangaUpdates |
-| The One. Later On... | Sürüyor | Sürüyor · 31+ bölüm | MangaUpdates |
+Yok.
 
 ## Yeniden başlamış olabilir
 
@@ -187,7 +184,6 @@ Yalnızca bilgi içindir; sitede hiçbir şey değişmez.
 - Shijou Saikyou no Mahou Kenshi, F-Rank Boukensha ni Tensei … (161 bölüm, AniList: sürüyor)
 - The Summer With You (11 bölüm, AniList: sürüyor)
 - SCHOOL ZONE GIRLS (107 bölüm, AniList: arada)
-- Lady Chef Royale (232 bölüm, AniList: sürüyor)
 
 ## Yayınlanan son bölüm (en popüler 60)
 
@@ -229,7 +225,7 @@ Sayı, MangaUpdates’teki bölüm sayısıdır; en yeni bölüm birkaç sayı i
 | The Apothecary Diaries | Sürüyor | Sürüyor · 94+ bölüm | MangaUpdates |
 | Skip Beat! | Sürüyor | Sürüyor · 338+ bölüm | MangaUpdates |
 | Fly Me to the Moon | Sürüyor | Sürüyor · 370+ bölüm | MangaUpdates |
-| Goblin Slayer | Sürüyor | Sürüyor · 114+ bölüm | MangaUpdates |
+| Goblin Slayer | Sürüyor | Sürüyor · 115+ bölüm | MangaUpdates |
 | Chained Soldier | Sürüyor | Sürüyor · 190+ bölüm | MangaUpdates |
 | The Eminence in Shadow | Sürüyor | Sürüyor · 87+ bölüm | MangaUpdates |
 | Monthly Girls' Nozaki-kun | Sürüyor | Sürüyor · 153+ bölüm | MangaUpdates |
@@ -247,16 +243,16 @@ Sayı, MangaUpdates’teki bölüm sayısıdır; en yeni bölüm birkaç sayı i
 | More Than a Married Couple, but Not Lovers. | Sürüyor | Sürüyor · 81+ bölüm | MangaUpdates |
 | The 100 Girlfriends Who Really, Really, Really, Really, Rea… | Sürüyor | Sürüyor · 263+ bölüm | MangaUpdates |
 | My Love Story with Yamada-kun at Lv999 | Sürüyor | Ara verdi · 99+ bölüm | MangaUpdates |
-| SSS-Class Revival Hunter | Sürüyor | Sürüyor · 164+ bölüm | MangaUpdates |
+| SSS-Class Revival Hunter | Sürüyor | Sürüyor · 165+ bölüm | MangaUpdates |
 | The Guy She Was Interested In Wasn't a Guy at All | Sürüyor | Sürüyor · 124+ bölüm | MangaUpdates |
 | So I'm a Spider, So What? | Sürüyor | Sürüyor · 81+ bölüm | MangaUpdates |
 | Detective Conan | Sürüyor | Sürüyor · 1.170+ bölüm | MangaUpdates |
-| Kakegurui - Compulsive Gambler - | Sürüyor | Sürüyor · 134+ bölüm | MangaUpdates |
+| Kakegurui - Compulsive Gambler - | Sürüyor | Sürüyor · 135+ bölüm | MangaUpdates |
 | Black Lagoon | Sürüyor | Sürüyor · 114+ bölüm | MangaUpdates |
 | No Matter How I Look at It, It's You Guys' Fault I'm Not Po… | Sürüyor | Sürüyor · 244+ bölüm | MangaUpdates |
 | Re:Monster | Sürüyor | Sürüyor · 127+ bölüm | MangaUpdates |
 
-…ve 836 seri daha.
+…ve 835 seri daha.
 
 ## Anime
 
